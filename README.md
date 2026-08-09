@@ -4,6 +4,18 @@ Native macOS Markdown editor with a designed HTML document preview — split edi
 
 **Stack:** Swift · SwiftUI · AppKit · WKWebView · Apple `swift-markdown`
 
+## Download & install
+
+**Latest release:** [GitHub Releases](https://github.com/noncent/markoder/releases)
+
+1. Download `Markoder-*-macos.dmg` or `.zip`.
+2. Drag **Markoder.app** into **Applications**.
+3. Open Markoder.
+
+If macOS warns that the app is from an unidentified developer (ad-hoc / not notarized builds), **right-click → Open** once, or run `xattr -cr /Applications/Markoder.app`. Full steps: [`docs/INSTALL.md`](docs/INSTALL.md).
+
+Developer: **Nono (Noncent)** · https://noncent.github.io/
+
 ## Preview
 
 Split editor + live document preview (`Samples/welcome.md`):
@@ -67,6 +79,20 @@ Or CLI:
 
 ```bash
 ./scripts/install-to-applications.sh
+```
+
+Produce a GitHub-ready zip/dmg (universal when possible):
+
+```bash
+./scripts/release.sh
+```
+
+With a Developer ID certificate and notarization profile:
+
+```bash
+SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
+NOTARY_PROFILE=markoder \
+./scripts/release.sh
 ```
 
 ## Sample
