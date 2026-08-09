@@ -59,6 +59,10 @@ Regenerate screenshots locally:
 - Export PDF (A4, 1″ margins) and themed self-contained HTML; copy HTML
 - AI Markdown cleanup (HR / dashes / emoji) for preview and edit
 - Status bar: word / character counts, reading-time estimate, preview reload
+- Document outline (heading sidebar) with jump-to-line
+- Optional editor ↔ preview scroll sync
+- Command palette (⇧⌘P) and slash `/` quick-insert snippets
+- Spell checking, link validation (empty / missing relative files)
 - Safer http(s) link opening in the default browser
 - Export filenames prefer front-matter `title`; success / missing-asset feedback
 

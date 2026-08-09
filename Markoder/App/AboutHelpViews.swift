@@ -210,9 +210,13 @@ struct ShortcutsHelpView: View {
         ("⌘S", "Save"),
         ("⇧⌘S", "Save As…"),
         ("⌘F", "Find…"),
-        ("⇧⌘K", "Clean AI Markdown…"),
+        ("⇧⌘P", "Command palette"),
+        ("⇧⌘O", "Toggle outline"),
+        ("⇧⌘R", "Reload preview"),
+        ("⇧⌘K", "Clean Markdown…"),
         ("⇧⌘E", "Export PDF (A4)…"),
         ("⌘,", "Settings…"),
+        ("/", "Slash insert (line start)"),
         ("View menu", "Editor · Split · Preview · HTML Source")
     ]
 

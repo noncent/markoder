@@ -28,9 +28,26 @@ struct ContentView: View {
     @State private var previewReloadToken = 0
     @State private var previewErrorMessage: String?
     @State private var documentStats = DocumentStats.compute(from: "")
+    @State private var jumpUTF16Offset: Int?
+    @State private var showCommandPalette = false
+    @State private var paletteQuery = ""
+    @State private var slashQuery: String?
+    @State private var pendingSnippet: SlashSnippet?
+    @State private var editorScrollFraction: Double = 0
+    @State private var previewScrollFraction: Double = 0
+    @State private var applyPreviewScroll = false
+    @State private var applyEditorScroll = false
+    @State private var showLinkSheet = false
+    @State private var linkProblems: [MarkdownLinkHit] = []
+    @Environment(\.openSettings) private var openSettings
 
     private var webBaseURL: URL? { WebResourceProvider.baseURL }
     private var missingPreviewAssets: [String] { WebResourceProvider.missingCriticalAssets(in: webBaseURL) }
+    private var outlineHeadings: [OutlineHeading] { DocumentOutline.headings(in: document.text) }
+    private var slashFiltered: [SlashSnippet] {
+        guard let slashQuery else { return [] }
+        return SlashSnippet.filtered(query: slashQuery)
+    }
 
     private var documentDirectoryURL: URL? {
         fileURL?.deletingLastPathComponent()
@@ -64,13 +81,27 @@ struct ContentView: View {
                 cleanRemoveHR = preferences.cleanupRemoveHorizontalRules
                 cleanNormalizeDashes = preferences.cleanupNormalizeDashes
                 cleanStripEmoji = preferences.cleanupStripEmoji
-                // Default-check useful AI rejects when prefs are all off.
                 if !cleanRemoveHR && !cleanNormalizeDashes && !cleanStripEmoji {
                     cleanRemoveHR = true
                     cleanNormalizeDashes = true
                     cleanStripEmoji = true
                 }
                 showCleanAI = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .markoderShowCommandPalette)) { _ in
+                paletteQuery = ""
+                showCommandPalette = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .markoderToggleOutline)) { _ in
+                preferences.showOutline.toggle()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .markoderValidateLinks)) { _ in
+                validateLinks()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .markoderReloadPreview)) { _ in
+                previewErrorMessage = nil
+                previewReloadToken += 1
+                scheduleRender(immediate: true)
             }
             .sheet(isPresented: $showCleanAI) {
                 CleanAIMarkdownSheet(
@@ -87,6 +118,27 @@ struct ContentView: View {
                         showCleanAI = false
                     },
                     onCancel: { showCleanAI = false }
+                )
+            }
+            .sheet(isPresented: $showCommandPalette) {
+                CommandPaletteView(
+                    query: $paletteQuery,
+                    items: MarkoderCommandCatalog.items(themes: PreviewTheme.pickerThemes),
+                    onSelect: { item in
+                        showCommandPalette = false
+                        runCommand(item.actionID)
+                    },
+                    onCancel: { showCommandPalette = false }
+                )
+            }
+            .sheet(isPresented: $showLinkSheet) {
+                LinkValidationSheet(
+                    hits: linkProblems,
+                    onClose: { showLinkSheet = false },
+                    onJump: { hit in
+                        jumpToLine(hit.lineIndex)
+                        showLinkSheet = false
+                    }
                 )
             }
             .onDrop(of: [.fileURL], isTargeted: nil, perform: handleDrop)
@@ -106,8 +158,57 @@ struct ContentView: View {
                 )
                 Divider()
             }
-            mainWorkspace
+            HStack(spacing: 0) {
+                if preferences.showOutline && layoutMode != .previewOnly {
+                    OutlineSidebar(headings: outlineHeadings) { heading in
+                        jumpUTF16Offset = heading.utf16Offset
+                    }
+                    Divider()
+                }
+                mainWorkspace
+            }
         }
+        .overlay(alignment: .bottomLeading) {
+            if slashQuery != nil, !slashFiltered.isEmpty {
+                slashMenu
+                    .padding(12)
+            }
+        }
+    }
+
+    private var slashMenu: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Insert")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+            Divider()
+            ForEach(slashFiltered.prefix(8)) { snippet in
+                Button {
+                    pendingSnippet = snippet
+                } label: {
+                    HStack {
+                        Text(snippet.title)
+                        Spacer()
+                        Text(snippet.detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(width: 280)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
     }
 
     @ViewBuilder
@@ -158,7 +259,27 @@ struct ContentView: View {
             fontSize: preferences.editorFontSize,
             lineWrapping: preferences.editorLineWrapping,
             showLineNumbers: preferences.showLineNumbers,
-            syntaxHighlighting: preferences.syntaxHighlighting
+            syntaxHighlighting: preferences.syntaxHighlighting,
+            spellCheckingEnabled: preferences.spellCheckingEnabled,
+            jumpUTF16Offset: jumpUTF16Offset,
+            onJumpConsumed: { jumpUTF16Offset = nil },
+            onScrollFractionChanged: { fraction in
+                guard preferences.scrollSyncEnabled, layoutMode == .split else { return }
+                editorScrollFraction = fraction
+                previewScrollFraction = fraction
+                applyPreviewScroll = true
+                DispatchQueue.main.async { applyPreviewScroll = false }
+            },
+            scrollFractionFromPreview: previewScrollFraction,
+            applyExternalScroll: applyEditorScroll,
+            onSlashQuery: { query in
+                slashQuery = query
+            },
+            pendingSnippet: pendingSnippet,
+            onSnippetInserted: {
+                pendingSnippet = nil
+                slashQuery = nil
+            }
         )
     }
 
@@ -172,8 +293,17 @@ struct ContentView: View {
                 resourceBaseURL: webBaseURL,
                 backgroundColor: stage,
                 reloadToken: previewReloadToken,
+                scrollFractionFromEditor: previewScrollFraction,
+                applyEditorScroll: applyPreviewScroll,
+                scrollSyncEnabled: preferences.scrollSyncEnabled && layoutMode == .split,
                 onWebViewReady: { previewWebView = $0 },
-                onPreviewError: { previewErrorMessage = $0 }
+                onPreviewError: { previewErrorMessage = $0 },
+                onScrollFractionChanged: { fraction in
+                    guard preferences.scrollSyncEnabled, layoutMode == .split else { return }
+                    previewScrollFraction = fraction
+                    applyEditorScroll = true
+                    DispatchQueue.main.async { applyEditorScroll = false }
+                }
             )
             .frame(minWidth: 280, minHeight: 240)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -185,6 +315,7 @@ struct ContentView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(statusBarForeground(theme: theme))
                     .lineLimit(1)
+                    .help("\(documentStats.paragraphs) paragraphs · \(documentStats.sentences) sentences")
                 Spacer(minLength: 8)
                 if isRendering {
                     Text("Rendering…")
@@ -249,6 +380,20 @@ struct ContentView: View {
         }
 
         ToolbarItemGroup(placement: .primaryAction) {
+            Button {
+                preferences.showOutline.toggle()
+            } label: {
+                Label("Outline", systemImage: "list.bullet.indent")
+            }
+            .help("Toggle Outline")
+
+            Button {
+                preferences.scrollSyncEnabled.toggle()
+            } label: {
+                Label("Sync", systemImage: preferences.scrollSyncEnabled ? "arrow.up.arrow.down.circle.fill" : "arrow.up.arrow.down.circle")
+            }
+            .help("Toggle Scroll Sync")
+
             Picker("Theme", selection: $preferences.selectedThemeID) {
                 ForEach(PreviewTheme.pickerThemes) { theme in
                     Text(theme.displayName).tag(theme.id)
@@ -264,20 +409,26 @@ struct ContentView: View {
             .help("Find and Replace")
 
             Button {
+                paletteQuery = ""
+                showCommandPalette = true
+            } label: {
+                Label("Commands", systemImage: "command")
+            }
+            .help("Command Palette (⇧⌘P)")
+
+            Button {
                 NotificationCenter.default.post(name: .markoderShowCleanAI, object: nil)
             } label: {
-                Label("Clean AI", systemImage: "sparkles")
+                Label("Clean", systemImage: "sparkles")
             }
-            .help("Clean AI Markdown…")
+            .help("Clean Markdown…")
 
             Menu {
                 Button("Export PDF (A4)…") { exportPDF() }
-                Button("Export HTML…") {
-                    exportThemedHTML()
-                }
-                Button("Copy HTML") {
-                    ExportService.copyHTML(buildStandaloneHTML())
-                }
+                Button("Export HTML…") { exportThemedHTML() }
+                Button("Copy HTML") { ExportService.copyHTML(buildStandaloneHTML()) }
+                Divider()
+                Button("Validate Links…") { validateLinks() }
             } label: {
                 Label("Export", systemImage: "square.and.arrow.up")
             }
@@ -290,14 +441,71 @@ struct ContentView: View {
 
     private func handleAppear() {
         preferences.reloadFromDefaults()
-        preferences.layoutMode = .split
-        layoutMode = .split
+        layoutMode = preferences.layoutMode
         showRawHTML = false
         documentStats = DocumentStats.compute(from: document.text)
         renderNow()
         startAutosaveIfNeeded()
         if let fileURL {
             recentFiles.add(url: fileURL)
+        }
+    }
+
+    private func jumpToLine(_ lineIndex: Int) {
+        let lines = document.text.split(separator: "\n", omittingEmptySubsequences: false)
+        var offset = 0
+        for (idx, line) in lines.enumerated() {
+            if idx == lineIndex {
+                jumpUTF16Offset = offset
+                return
+            }
+            offset += (String(line) as NSString).length + 1
+        }
+    }
+
+    private func validateLinks() {
+        linkProblems = LinkValidator.problems(in: document.text, documentDirectory: documentDirectoryURL)
+        showLinkSheet = true
+    }
+
+    private func runCommand(_ actionID: String) {
+        if actionID.hasPrefix("layout:") {
+            let raw = String(actionID.dropFirst("layout:".count))
+            if let mode = LayoutMode(rawValue: raw) {
+                layoutMode = mode
+                preferences.layoutMode = mode
+            }
+            return
+        }
+        if actionID.hasPrefix("theme:") {
+            preferences.selectedThemeID = String(actionID.dropFirst("theme:".count))
+            return
+        }
+        switch actionID {
+        case "toggleOutline":
+            preferences.showOutline.toggle()
+        case "find":
+            showFindReplace = true
+        case "reload":
+            previewErrorMessage = nil
+            previewReloadToken += 1
+            scheduleRender(immediate: true)
+        case "exportPDF":
+            exportPDF()
+        case "exportHTML":
+            exportThemedHTML()
+        case "copyHTML":
+            ExportService.copyHTML(buildStandaloneHTML())
+        case "validateLinks":
+            validateLinks()
+        case "clean":
+            NotificationCenter.default.post(name: .markoderShowCleanAI, object: nil)
+        case "settings":
+            openSettings()
+        case "toggleScrollSync":
+            preferences.scrollSyncEnabled.toggle()
+        default:
+            break
         }
     }
 

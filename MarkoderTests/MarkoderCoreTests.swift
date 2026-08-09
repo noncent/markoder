@@ -90,6 +90,8 @@ final class DocumentStatsTests: XCTestCase {
         XCTAssertEqual(stats.words, 0)
         XCTAssertEqual(stats.characters, 0)
         XCTAssertEqual(stats.readingMinutes, 0)
+        XCTAssertEqual(stats.paragraphs, 0)
+        XCTAssertEqual(stats.pageEstimate, 0)
     }
 
     func testWordAndReadingTime() {
@@ -97,6 +99,14 @@ final class DocumentStatsTests: XCTestCase {
         let stats = DocumentStats.compute(from: words)
         XCTAssertEqual(stats.words, 250)
         XCTAssertEqual(stats.readingMinutes, 2) // ceil(250/200)
+        XCTAssertEqual(stats.pageEstimate, 1)
+    }
+
+    func testParagraphsAndSentences() {
+        let text = "Hello world. Second sentence.\n\nNew paragraph!"
+        let stats = DocumentStats.compute(from: text)
+        XCTAssertEqual(stats.paragraphs, 2)
+        XCTAssertGreaterThanOrEqual(stats.sentences, 2)
     }
 
     func testExportNamingPrefersTitle() {
@@ -121,5 +131,46 @@ final class DocumentStatsTests: XCTestCase {
 
     func testSanitizeRemovesPathCharacters() {
         XCTAssertEqual(ExportNaming.sanitize("a/b:c"), "a-b-c")
+    }
+}
+
+final class DocumentOutlineTests: XCTestCase {
+    func testParsesATXHeadingsAndSkipsFences() {
+        let md = """
+        # Title
+
+        ```
+        # not a heading
+        ```
+
+        ## Section
+        ### Deep
+        """
+        let headings = DocumentOutline.headings(in: md)
+        XCTAssertEqual(headings.map(\.title), ["Title", "Section", "Deep"])
+        XCTAssertEqual(headings.map(\.level), [1, 2, 3])
+        XCTAssertEqual(headings[0].lineIndex, 0)
+    }
+}
+
+final class LinkValidatorTests: XCTestCase {
+    func testFindsEmptyAndRelativeLinks() {
+        let md = """
+        [ok](https://example.com)
+        [broken](missing-file.md)
+        [empty]()
+        ![img](also-missing.png)
+        """
+        let dir = URL(fileURLWithPath: "/tmp")
+        let problems = LinkValidator.problems(in: md, documentDirectory: dir)
+        XCTAssertTrue(problems.contains { $0.kind == .empty })
+        XCTAssertTrue(problems.contains { $0.isBrokenRelative && $0.url.contains("missing-file") })
+        XCTAssertTrue(problems.contains { $0.isImage && $0.isBrokenRelative })
+    }
+
+    func testHTTPNotMarkedBrokenWithoutNetwork() {
+        let md = "[site](https://example.com/nope)"
+        let problems = LinkValidator.problems(in: md, documentDirectory: URL(fileURLWithPath: "/tmp"))
+        XCTAssertTrue(problems.isEmpty)
     }
 }

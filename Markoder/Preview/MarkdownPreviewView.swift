@@ -9,8 +9,12 @@ struct MarkdownPreviewView: NSViewRepresentable {
     let resourceBaseURL: URL?
     var backgroundColor: NSColor = .textBackgroundColor
     var reloadToken: Int = 0
+    var scrollFractionFromEditor: Double? = nil
+    var applyEditorScroll: Bool = false
+    var scrollSyncEnabled: Bool = false
     var onWebViewReady: ((WKWebView) -> Void)?
     var onPreviewError: ((String?) -> Void)?
+    var onScrollFractionChanged: ((Double) -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -23,10 +27,13 @@ struct MarkdownPreviewView: NSViewRepresentable {
 
         let config = WKWebViewConfiguration()
         config.defaultWebpagePreferences.allowsContentJavaScript = true
+        let userController = config.userContentController
+        userController.add(context.coordinator, name: "markoderScroll")
         Self.injectBundledScripts(
             into: config,
             resourceBaseURL: resourceBaseURL ?? WebResourceProvider.baseURL
         )
+        Self.injectScrollReporter(into: config)
 
         let webView = WKWebView(frame: container.bounds, configuration: config)
         webView.translatesAutoresizingMaskIntoConstraints = false
@@ -51,6 +58,8 @@ struct MarkdownPreviewView: NSViewRepresentable {
         context.coordinator.resourceBaseURL = resourceBaseURL ?? WebResourceProvider.baseURL
         context.coordinator.backgroundColor = backgroundColor
         context.coordinator.onPreviewError = onPreviewError
+        context.coordinator.onScrollFractionChanged = onScrollFractionChanged
+        context.coordinator.scrollSyncEnabled = scrollSyncEnabled
         context.coordinator.reloadToken = reloadToken
         DispatchQueue.main.async {
             context.coordinator.load(html: html, in: webView, force: true)
@@ -67,6 +76,8 @@ struct MarkdownPreviewView: NSViewRepresentable {
         context.coordinator.backgroundColor = backgroundColor
         context.coordinator.onWebViewReady = onWebViewReady
         context.coordinator.onPreviewError = onPreviewError
+        context.coordinator.onScrollFractionChanged = onScrollFractionChanged
+        context.coordinator.scrollSyncEnabled = scrollSyncEnabled
         onWebViewReady?(webView)
 
         let forceReload = context.coordinator.reloadToken != reloadToken
@@ -79,6 +90,33 @@ struct MarkdownPreviewView: NSViewRepresentable {
         } else {
             context.coordinator.load(html: html, in: webView, force: forceReload)
         }
+
+        if applyEditorScroll, let fraction = scrollFractionFromEditor {
+            context.coordinator.applyScrollFraction(fraction)
+        }
+    }
+
+    static func injectScrollReporter(into config: WKWebViewConfiguration) {
+        let source = """
+        (function(){
+          var last = -1;
+          var ticking = false;
+          function report() {
+            ticking = false;
+            var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            var f = Math.min(1, Math.max(0, window.scrollY / max));
+            if (Math.abs(f - last) < 0.01) return;
+            last = f;
+            try { window.webkit.messageHandlers.markoderScroll.postMessage({ fraction: f }); } catch (e) {}
+          }
+          window.addEventListener('scroll', function(){
+            if (!ticking) { ticking = true; requestAnimationFrame(report); }
+          }, { passive: true });
+        })();
+        """
+        config.userContentController.addUserScript(
+            WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+        )
     }
 
     /// Shared by live preview and PDF export for WYSIWYG scripts.
@@ -144,14 +182,41 @@ struct MarkdownPreviewView: NSViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var lastHTML: String = "\u{0}"
         var reloadToken: Int = 0
         weak var webView: WKWebView?
         var onWebViewReady: ((WKWebView) -> Void)?
         var onPreviewError: ((String?) -> Void)?
+        var onScrollFractionChanged: ((Double) -> Void)?
+        var scrollSyncEnabled: Bool = false
         var resourceBaseURL: URL? = WebResourceProvider.baseURL
         var backgroundColor: NSColor = .textBackgroundColor
+        private var suppressScrollReport = false
+
+        func applyScrollFraction(_ fraction: Double) {
+            guard let webView else { return }
+            suppressScrollReport = true
+            let js = """
+            (function(){
+              var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+              window.scrollTo(0, max * \(fraction));
+            })();
+            """
+            webView.evaluateJavaScript(js) { [weak self] _, _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    self?.suppressScrollReport = false
+                }
+            }
+        }
+
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard scrollSyncEnabled, !suppressScrollReport else { return }
+            guard message.name == "markoderScroll" else { return }
+            if let body = message.body as? [String: Any], let fraction = body["fraction"] as? Double {
+                onScrollFractionChanged?(fraction)
+            }
+        }
 
         func load(html: String, in webView: WKWebView, force: Bool = false) {
             guard force || lastHTML != html else { return }
@@ -193,7 +258,6 @@ struct MarkdownPreviewView: NSViewRepresentable {
                 decisionHandler(.allow)
                 return
             }
-            // Keep in-webview loads (about:blank, data, file, relative). Open http(s) externally.
             if navigationAction.navigationType == .linkActivated,
                let scheme = url.scheme?.lowercased(),
                scheme == "http" || scheme == "https" {

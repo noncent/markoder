@@ -246,10 +246,20 @@ private struct EditorSettingsPane: View {
                 Toggle("Line wrapping", isOn: $preferences.editorLineWrapping)
                 Toggle("Line numbers", isOn: $preferences.showLineNumbers)
                 Toggle("Syntax highlighting", isOn: $preferences.syntaxHighlighting)
+                Toggle("Spell checking", isOn: $preferences.spellCheckingEnabled)
             } header: {
                 Text("Appearance")
             } footer: {
-                Text("Syntax colours follow the system appearance. Wrapping keeps long lines visible without horizontal scrolling.")
+                Text("Syntax colours follow the system appearance. Spell checking uses the macOS dictionary.")
+            }
+
+            Section {
+                Toggle("Show document outline", isOn: $preferences.showOutline)
+                Toggle("Scroll sync (editor ↔ preview)", isOn: $preferences.scrollSyncEnabled)
+            } header: {
+                Text("Navigation")
+            } footer: {
+                Text("Scroll sync is approximate and works best on text-heavy documents.")
             }
         }
         .formStyle(.grouped)

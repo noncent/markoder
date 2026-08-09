@@ -16,8 +16,13 @@ Use [`Samples/welcome.md`](../Samples/welcome.md) after installing or running fr
 - [ ] Swift code block is highlighted
 - [ ] Mermaid flowchart renders
 - [ ] Inline `$E = mc^2$` and block math render
-- [ ] Status bar shows words · chars · reading time · **Ready**
+- [ ] Status bar shows words · chars · reading time · pages · **Ready**
 - [ ] **Reload** refreshes the preview without crashing
+- [ ] Outline lists headings; click jumps the editor
+- [ ] Scroll sync moves preview when editor scrolls (Split + Sync on)
+- [ ] ⇧⌘P opens command palette
+- [ ] Typing `/` at line start shows insert snippets
+- [ ] Validate Links… reports empty/missing relative links when present
 
 ## Themes
 

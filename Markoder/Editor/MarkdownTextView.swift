@@ -7,6 +7,15 @@ struct MarkdownTextView: NSViewRepresentable {
     var lineWrapping: Bool
     var showLineNumbers: Bool
     var syntaxHighlighting: Bool
+    var spellCheckingEnabled: Bool = true
+    var jumpUTF16Offset: Int? = nil
+    var onJumpConsumed: (() -> Void)? = nil
+    var onScrollFractionChanged: ((Double) -> Void)? = nil
+    var scrollFractionFromPreview: Double? = nil
+    var applyExternalScroll: Bool = false
+    var onSlashQuery: ((String?) -> Void)? = nil
+    var pendingSnippet: SlashSnippet? = nil
+    var onSnippetInserted: (() -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -22,6 +31,8 @@ struct MarkdownTextView: NSViewRepresentable {
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
+        textView.isContinuousSpellCheckingEnabled = spellCheckingEnabled
+        textView.isGrammarCheckingEnabled = false
         textView.font = .monospacedSystemFont(ofSize: fontSize, weight: .regular)
         textView.textContainerInset = NSSize(width: 8, height: 12)
         textView.string = text
@@ -31,12 +42,21 @@ struct MarkdownTextView: NSViewRepresentable {
         textView.isIncrementalSearchingEnabled = true
 
         context.coordinator.textView = textView
+        context.coordinator.scrollView = scrollView
         context.coordinator.lineNumberView = LineNumberRulerView(textView: textView)
         if showLineNumbers {
             scrollView.hasVerticalRuler = true
             scrollView.rulersVisible = true
             scrollView.verticalRulerView = context.coordinator.lineNumberView
         }
+
+        NotificationCenter.default.addObserver(
+            context.coordinator,
+            selector: #selector(Coordinator.scrollViewDidScroll(_:)),
+            name: NSView.boundsDidChangeNotification,
+            object: scrollView.contentView
+        )
+        scrollView.contentView.postsBoundsChangedNotifications = true
 
         applyWrapping(textView, wrapping: lineWrapping)
         if syntaxHighlighting {
@@ -48,6 +68,7 @@ struct MarkdownTextView: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? NSTextView else { return }
         context.coordinator.parent = self
+        context.coordinator.scrollView = scrollView
 
         if textView.string != text {
             let selected = textView.selectedRanges
@@ -57,6 +78,8 @@ struct MarkdownTextView: NSViewRepresentable {
                 context.coordinator.applySyntaxHighlight()
             }
         }
+
+        textView.isContinuousSpellCheckingEnabled = spellCheckingEnabled
 
         let font = NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular)
         if textView.font != font {
@@ -69,6 +92,20 @@ struct MarkdownTextView: NSViewRepresentable {
         if showLineNumbers {
             scrollView.verticalRulerView = context.coordinator.lineNumberView
             context.coordinator.lineNumberView?.needsDisplay = true
+        }
+
+        if let offset = jumpUTF16Offset {
+            context.coordinator.jump(toUTF16Offset: offset)
+            DispatchQueue.main.async { onJumpConsumed?() }
+        }
+
+        if applyExternalScroll, let fraction = scrollFractionFromPreview {
+            context.coordinator.applyScrollFraction(fraction)
+        }
+
+        if let snippet = pendingSnippet {
+            context.coordinator.insertSnippet(snippet)
+            DispatchQueue.main.async { onSnippetInserted?() }
         }
     }
 
@@ -89,10 +126,17 @@ struct MarkdownTextView: NSViewRepresentable {
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: MarkdownTextView
         weak var textView: NSTextView?
+        weak var scrollView: NSScrollView?
         var lineNumberView: LineNumberRulerView?
+        private var suppressScrollReport = false
+        private var lastReportedFraction: Double = -1
 
         init(_ parent: MarkdownTextView) {
             self.parent = parent
+        }
+
+        deinit {
+            NotificationCenter.default.removeObserver(self)
         }
 
         func textDidChange(_ notification: Notification) {
@@ -102,6 +146,100 @@ struct MarkdownTextView: NSViewRepresentable {
                 applySyntaxHighlight()
             }
             lineNumberView?.needsDisplay = true
+            updateSlashQuery(from: textView)
+        }
+
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard let textView = notification.object as? NSTextView else { return }
+            updateSlashQuery(from: textView)
+        }
+
+        @objc func scrollViewDidScroll(_ note: Notification) {
+            guard !suppressScrollReport else { return }
+            guard let scrollView else { return }
+            let docHeight = scrollView.documentView?.bounds.height ?? 0
+            let visible = scrollView.contentView.bounds.height
+            let maxY = max(1, docHeight - visible)
+            let fraction = min(1, max(0, Double(scrollView.contentView.bounds.origin.y / maxY)))
+            if abs(fraction - lastReportedFraction) < 0.01 { return }
+            lastReportedFraction = fraction
+            parent.onScrollFractionChanged?(fraction)
+        }
+
+        func jump(toUTF16Offset offset: Int) {
+            guard let textView else { return }
+            let length = (textView.string as NSString).length
+            let loc = max(0, min(offset, length))
+            let range = NSRange(location: loc, length: 0)
+            textView.setSelectedRange(range)
+            textView.scrollRangeToVisible(range)
+            textView.window?.makeFirstResponder(textView)
+        }
+
+        func applyScrollFraction(_ fraction: Double) {
+            guard let scrollView else { return }
+            let docHeight = scrollView.documentView?.bounds.height ?? 0
+            let visible = scrollView.contentView.bounds.height
+            let maxY = max(0, docHeight - visible)
+            let y = CGFloat(min(1, max(0, fraction))) * maxY
+            suppressScrollReport = true
+            scrollView.contentView.scroll(to: NSPoint(x: 0, y: y))
+            scrollView.reflectScrolledClipView(scrollView.contentView)
+            DispatchQueue.main.async { [weak self] in
+                self?.suppressScrollReport = false
+            }
+        }
+
+        func insertSnippet(_ snippet: SlashSnippet) {
+            guard let textView else { return }
+            let selected = textView.selectedRange()
+            let ns = textView.string as NSString
+            let lineRange = ns.lineRange(for: selected)
+            let line = ns.substring(with: lineRange)
+            let caretInLine = selected.location - lineRange.location
+            let prefix = (line as NSString).substring(to: max(0, caretInLine))
+            if let slashIdx = prefix.lastIndex(of: "/") {
+                let slashOffsetInLine = prefix.distance(from: prefix.startIndex, to: slashIdx)
+                let replaceLocation = lineRange.location + slashOffsetInLine
+                let replaceLength = selected.location - replaceLocation
+                let replaceRange = NSRange(location: replaceLocation, length: max(0, replaceLength))
+                if textView.shouldChangeText(in: replaceRange, replacementString: snippet.insertion) {
+                    textView.replaceCharacters(in: replaceRange, with: snippet.insertion)
+                    textView.didChangeText()
+                    let newLoc = replaceLocation + (snippet.insertion as NSString).length - snippet.cursorBack
+                    textView.setSelectedRange(NSRange(location: max(0, newLoc), length: 0))
+                    parent.text = textView.string
+                    parent.onSlashQuery?(nil)
+                }
+            }
+        }
+
+        private func updateSlashQuery(from textView: NSTextView) {
+            let selected = textView.selectedRange()
+            guard selected.length == 0 else {
+                parent.onSlashQuery?(nil)
+                return
+            }
+            let ns = textView.string as NSString
+            let lineRange = ns.lineRange(for: selected)
+            let line = ns.substring(with: lineRange)
+            let caretInLine = selected.location - lineRange.location
+            guard caretInLine >= 0, caretInLine <= (line as NSString).length else {
+                parent.onSlashQuery?(nil)
+                return
+            }
+            let prefix = (line as NSString).substring(to: caretInLine)
+            // Slash at line start or after whitespace only.
+            if let slashIdx = prefix.lastIndex(of: "/") {
+                let before = slashIdx == prefix.startIndex ? "" : String(prefix[..<slashIdx])
+                let okBefore = before.isEmpty || before.last?.isWhitespace == true
+                let query = String(prefix[prefix.index(after: slashIdx)...])
+                if okBefore, !query.contains(" ") {
+                    parent.onSlashQuery?(query)
+                    return
+                }
+            }
+            parent.onSlashQuery?(nil)
         }
 
         func applySyntaxHighlight() {

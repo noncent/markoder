@@ -141,10 +141,29 @@ struct MarkoderCommands: Commands {
             }
             .keyboardShortcut("f", modifiers: .command)
 
-            Button("Clean AI Markdown…") {
+            Button("Clean Markdown…") {
                 NotificationCenter.default.post(name: .markoderShowCleanAI, object: nil)
             }
             .keyboardShortcut("k", modifiers: [.command, .shift])
+
+            Button("Command Palette…") {
+                NotificationCenter.default.post(name: .markoderShowCommandPalette, object: nil)
+            }
+            .keyboardShortcut("p", modifiers: [.command, .shift])
+
+            Button("Toggle Outline") {
+                NotificationCenter.default.post(name: .markoderToggleOutline, object: nil)
+            }
+            .keyboardShortcut("o", modifiers: [.command, .shift])
+
+            Button("Validate Links…") {
+                NotificationCenter.default.post(name: .markoderValidateLinks, object: nil)
+            }
+
+            Button("Reload Preview") {
+                NotificationCenter.default.post(name: .markoderReloadPreview, object: nil)
+            }
+            .keyboardShortcut("r", modifiers: [.command, .shift])
         }
 
         CommandMenu("View") {
@@ -241,4 +260,8 @@ extension Notification.Name {
     static let markoderCopyHTML = Notification.Name("markoder.copyHTML")
     static let markoderShowFind = Notification.Name("markoder.showFind")
     static let markoderShowCleanAI = Notification.Name("markoder.showCleanAI")
+    static let markoderShowCommandPalette = Notification.Name("markoder.showCommandPalette")
+    static let markoderToggleOutline = Notification.Name("markoder.toggleOutline")
+    static let markoderValidateLinks = Notification.Name("markoder.validateLinks")
+    static let markoderReloadPreview = Notification.Name("markoder.reloadPreview")
 }

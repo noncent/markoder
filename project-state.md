@@ -4,22 +4,18 @@
 
 ## Status
 
-Quality pass (1.0.1): document stats, preview reload/errors, export naming/feedback, unit tests, contributor docs.
+Phase 1 (no AI) on **1.1.0 (3)**: outline, scroll sync, command palette, slash insert, spell check, link validator, richer stats, session prefs.
 
-**App:** `/Applications/Markoder.app` — target **1.0.1 (2)** after `./scripts/install-to-applications.sh`
-
-**Release:** GitHub `v1.0.0` still the public download until a notarized/ad-hoc `v1.0.1` is published.
+**App:** `/Applications/Markoder.app` after `./scripts/install-to-applications.sh`
 
 ## Open any .md
 
 - File → Open… (⌘O)
 - `open -b com.markoder.app /path/to/file.md`
-- Finder: Open With → Markoder (Change All if needed)
 
-## Key prefs
+## Key shortcuts
 
-- `reopenLastDocument` (default true); UI inverse: Start with blank document
-- `cleanupRemoveHorizontalRules` / `cleanupNormalizeDashes` / `cleanupStripEmoji`
+- ⇧⌘P Command palette · ⇧⌘O Outline · ⇧⌘R Reload · `/` slash insert
 
 ## Rebuild
 
@@ -27,7 +23,3 @@ Quality pass (1.0.1): document stats, preview reload/errors, export naming/feedb
 ./scripts/install-to-applications.sh
 xcodebuild -project Markoder.xcodeproj -scheme Markoder -destination 'platform=macOS' -derivedDataPath build/DerivedData test
 ```
-
-## Smoke
-
-See [`docs/SMOKE_TEST.md`](docs/SMOKE_TEST.md) with `Samples/welcome.md`.

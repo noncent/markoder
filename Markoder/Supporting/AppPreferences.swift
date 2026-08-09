@@ -111,6 +111,18 @@ final class AppPreferences: ObservableObject {
         didSet { defaults.set(cleanupStripEmoji, forKey: Keys.cleanupStripEmoji) }
     }
 
+    @Published var spellCheckingEnabled: Bool = true {
+        didSet { defaults.set(spellCheckingEnabled, forKey: Keys.spellCheckingEnabled) }
+    }
+
+    @Published var showOutline: Bool = true {
+        didSet { defaults.set(showOutline, forKey: Keys.showOutline) }
+    }
+
+    @Published var scrollSyncEnabled: Bool = true {
+        didSet { defaults.set(scrollSyncEnabled, forKey: Keys.scrollSyncEnabled) }
+    }
+
     /// Editable custom theme (component colors). Saved via `saveCustomTheme()`.
     @Published var customThemeDraft: CustomThemeTokens = .monoDefaults
 
@@ -148,6 +160,9 @@ final class AppPreferences: ObservableObject {
         static let cleanupRemoveHorizontalRules = "cleanupRemoveHorizontalRules"
         static let cleanupNormalizeDashes = "cleanupNormalizeDashes"
         static let cleanupStripEmoji = "cleanupStripEmoji"
+        static let spellCheckingEnabled = "spellCheckingEnabled"
+        static let showOutline = "showOutline"
+        static let scrollSyncEnabled = "scrollSyncEnabled"
     }
 
     private init() {
@@ -201,6 +216,9 @@ final class AppPreferences: ObservableObject {
         cleanupRemoveHorizontalRules = defaults.object(forKey: Keys.cleanupRemoveHorizontalRules) as? Bool ?? false
         cleanupNormalizeDashes = defaults.object(forKey: Keys.cleanupNormalizeDashes) as? Bool ?? false
         cleanupStripEmoji = defaults.object(forKey: Keys.cleanupStripEmoji) as? Bool ?? false
+        spellCheckingEnabled = defaults.object(forKey: Keys.spellCheckingEnabled) as? Bool ?? true
+        showOutline = defaults.object(forKey: Keys.showOutline) as? Bool ?? true
+        scrollSyncEnabled = defaults.object(forKey: Keys.scrollSyncEnabled) as? Bool ?? true
     }
 
     var cleanupOptions: AIMarkdownCleanup.Options {
