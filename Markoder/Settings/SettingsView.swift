@@ -1,229 +1,778 @@
 import SwiftUI
+import AppKit
+
+// MARK: - Settings root
 
 struct SettingsView: View {
+    var body: some View {
+        TabView {
+            GeneralSettingsPane()
+                .tabItem { Label("General", systemImage: "gearshape") }
+
+            EditorSettingsPane()
+                .tabItem { Label("Editor", systemImage: "square.and.pencil") }
+
+            PreviewSettingsPane()
+                .tabItem { Label("Preview", systemImage: "eye") }
+
+            ThemesSettingsPane()
+                .tabItem { Label("Themes", systemImage: "paintpalette") }
+
+            ExportSettingsPane()
+                .tabItem { Label("Export", systemImage: "square.and.arrow.up") }
+
+            AboutSettingsPane()
+                .tabItem { Label("About", systemImage: "info.circle") }
+        }
+        .frame(width: 680, height: 560)
+    }
+}
+
+// MARK: - Shared chrome
+
+private struct SettingsPaneHeader: View {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(nsColor: NSColor(calibratedRed: 0.06, green: 0.46, blue: 0.43, alpha: 1)),
+                                Color(nsColor: NSColor(calibratedRed: 0.08, green: 0.35, blue: 0.45, alpha: 1))
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 40, height: 40)
+                Image(systemName: systemImage)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.title3.weight(.semibold))
+                Text(subtitle)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.bottom, 4)
+    }
+}
+
+private struct SettingsSliderRow: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    let format: (Double) -> String
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: 10) {
+                Slider(value: $value, in: range, step: step)
+                Text(format(value))
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 48, alignment: .trailing)
+            }
+            .frame(maxWidth: 320)
+        }
+    }
+}
+
+private struct HexColorField: View {
+    let title: String
+    @Binding var text: String
+
+    init(_ title: String, text: Binding<String>) {
+        self.title = title
+        self._text = text
+    }
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(Color(hexString: text) ?? .gray.opacity(0.35))
+                    .frame(width: 22, height: 22)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+                    )
+                TextField("#hex / rgba()", text: $text)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(.body, design: .monospaced))
+                    .frame(maxWidth: 260)
+            }
+        }
+    }
+}
+
+private extension Color {
+    init?(hexString: String) {
+        var s = hexString.trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard s.count == 6, let value = UInt32(s, radix: 16) else { return nil }
+        let r = Double((value >> 16) & 0xFF) / 255
+        let g = Double((value >> 8) & 0xFF) / 255
+        let b = Double(value & 0xFF) / 255
+        self.init(red: r, green: g, blue: b)
+    }
+}
+
+// MARK: - General
+
+private struct GeneralSettingsPane: View {
     @EnvironmentObject private var preferences: AppPreferences
     @EnvironmentObject private var recentFiles: RecentFilesStore
 
     var body: some View {
-        TabView {
-            generalTab.tabItem { Label("General", systemImage: "gearshape") }
-            editorTab.tabItem { Label("Editor", systemImage: "square.and.pencil") }
-            previewTab.tabItem { Label("Preview", systemImage: "eye") }
-            themesTab.tabItem { Label("Themes", systemImage: "paintpalette") }
-            exportTab.tabItem { Label("Export", systemImage: "square.and.arrow.up") }
-        }
-        .padding(20)
-        .frame(minWidth: 560, minHeight: 480)
-    }
-
-    private var generalTab: some View {
         Form {
-            Toggle(
-                "Start with blank document",
-                isOn: Binding(
-                    get: { !preferences.reopenLastDocument },
-                    set: { preferences.reopenLastDocument = !$0 }
-                )
+            SettingsPaneHeader(
+                title: "General",
+                subtitle: "Launch behaviour, autosave, and recent documents.",
+                systemImage: "gearshape.fill"
             )
-            Text("When off (default), Markoder reopens your most recent Markdown file on launch.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
 
-            Toggle("Autosave", isOn: $preferences.autosaveEnabled)
-            if preferences.autosaveEnabled {
-                HStack {
-                    Text("Interval (seconds)")
-                    Slider(value: $preferences.autosaveIntervalSeconds, in: 5...120, step: 5)
-                    Text("\(Int(preferences.autosaveIntervalSeconds))")
-                        .monospacedDigit()
-                        .frame(width: 36, alignment: .trailing)
-                }
+            Section {
+                Toggle(
+                    "Start with blank document",
+                    isOn: Binding(
+                        get: { !preferences.reopenLastDocument },
+                        set: { preferences.reopenLastDocument = !$0 }
+                    )
+                )
+                Text("When off, Markoder reopens your most recent Markdown file on launch.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Startup")
             }
-            Toggle("Show front matter in preview", isOn: $preferences.showFrontMatter)
-            Toggle("Ignore front matter when rendering body", isOn: $preferences.ignoreFrontMatter)
 
-            Section("AI Markdown Cleanup (preview & export)") {
-                Text("Also use Edit → Clean AI Markdown… to rewrite the open document.")
+            Section {
+                Toggle("Autosave", isOn: $preferences.autosaveEnabled)
+                if preferences.autosaveEnabled {
+                    SettingsSliderRow(
+                        title: "Interval",
+                        value: $preferences.autosaveIntervalSeconds,
+                        range: 5...120,
+                        step: 5
+                    ) { "\(Int($0)) s" }
+                }
+            } header: {
+                Text("Saving")
+            }
+
+            Section {
+                Toggle("Show front matter in preview", isOn: $preferences.showFrontMatter)
+                Toggle("Ignore front matter when rendering body", isOn: $preferences.ignoreFrontMatter)
+            } header: {
+                Text("Front matter")
+            }
+
+            Section {
+                Text("Also available from Edit → Clean AI Markdown… for the open document.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Toggle("Remove horizontal rules (---)", isOn: $preferences.cleanupRemoveHorizontalRules)
                 Toggle("Normalize en/em dashes to hyphen", isOn: $preferences.cleanupNormalizeDashes)
                 Toggle("Strip emoji / decorative icons", isOn: $preferences.cleanupStripEmoji)
+            } header: {
+                Text("AI Markdown cleanup")
+            } footer: {
+                Text("Cleanup applies to preview and export when enabled. Fenced code blocks are left untouched.")
             }
 
-            Section("Recent Files") {
+            Section {
                 if recentFiles.items.isEmpty {
-                    Text("No recent files")
+                    Text("No recent files yet")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(recentFiles.items) { item in
-                        HStack {
+                    ForEach(recentFiles.items.prefix(8)) { item in
+                        HStack(spacing: 10) {
+                            Image(systemName: "doc.text")
+                                .foregroundStyle(.secondary)
                             Text(item.displayName)
+                                .lineLimit(1)
                             Spacer()
                             Button("Open") { recentFiles.open(item) }
+                                .buttonStyle(.borderless)
                         }
                     }
                     Button("Clear Recents", role: .destructive) {
                         recentFiles.clear()
                     }
                 }
+            } header: {
+                Text("Recent files")
             }
         }
+        .formStyle(.grouped)
+        .padding(8)
     }
+}
 
-    private var editorTab: some View {
-        Form {
-            HStack {
-                Text("Font size")
-                Slider(value: $preferences.editorFontSize, in: 11...22, step: 1)
-                Text("\(Int(preferences.editorFontSize))")
-                    .monospacedDigit()
-                    .frame(width: 28, alignment: .trailing)
-            }
-            Toggle("Line wrapping", isOn: $preferences.editorLineWrapping)
-            Toggle("Line numbers", isOn: $preferences.showLineNumbers)
-            Toggle("Syntax highlighting", isOn: $preferences.syntaxHighlighting)
-        }
-    }
+// MARK: - Editor
 
-    private var previewTab: some View {
+private struct EditorSettingsPane: View {
+    @EnvironmentObject private var preferences: AppPreferences
+
+    var body: some View {
         Form {
-            TextField("Font family (CSS)", text: $preferences.previewFontFamily)
-            HStack {
-                Text("Font size")
-                Slider(value: $preferences.previewFontSize, in: 12...28, step: 1)
-                Text("\(Int(preferences.previewFontSize))pt")
-                    .frame(width: 44, alignment: .trailing)
-            }
-            HStack {
-                Text("Line height")
-                Slider(value: $preferences.previewLineHeight, in: 1.2...2.2, step: 0.1)
-                Text(String(format: "%.1f", preferences.previewLineHeight))
-                    .frame(width: 36, alignment: .trailing)
-            }
-            HStack {
-                Text("Paragraph spacing")
-                Slider(value: $preferences.previewParagraphSpacing, in: 0.4...2.0, step: 0.1)
-                Text(String(format: "%.1f", preferences.previewParagraphSpacing))
-                    .frame(width: 36, alignment: .trailing)
-            }
-            HStack {
-                Text("Page width (preview)")
-                Slider(value: $preferences.previewPageWidth, in: 560...1100, step: 20)
-                Text("\(Int(preferences.previewPageWidth))px")
-                    .frame(width: 56, alignment: .trailing)
-            }
-            Picker("Table border", selection: $preferences.tableBorderStyle) {
-                Text("Solid").tag("solid")
-                Text("Dashed").tag("dashed")
-                Text("Dotted").tag("dotted")
-                Text("None").tag("none")
-            }
-            Picker("Code block theme", selection: $preferences.codeBlockTheme) {
-                Text("Auto").tag("auto")
-                Text("Light").tag("light")
-                Text("Dark").tag("dark")
-            }
-            Picker("Mermaid theme", selection: $preferences.mermaidTheme) {
-                Text("Default").tag("default")
-                Text("Dark").tag("dark")
-                Text("Forest").tag("forest")
-                Text("Neutral").tag("neutral")
-                Text("Base").tag("base")
+            SettingsPaneHeader(
+                title: "Editor",
+                subtitle: "Comfort controls for the Markdown source pane.",
+                systemImage: "square.and.pencil"
+            )
+
+            Section {
+                SettingsSliderRow(
+                    title: "Font size",
+                    value: $preferences.editorFontSize,
+                    range: 11...22,
+                    step: 1
+                ) { "\(Int($0)) pt" }
+
+                Toggle("Line wrapping", isOn: $preferences.editorLineWrapping)
+                Toggle("Line numbers", isOn: $preferences.showLineNumbers)
+                Toggle("Syntax highlighting", isOn: $preferences.syntaxHighlighting)
+            } header: {
+                Text("Appearance")
+            } footer: {
+                Text("Syntax colours follow the system appearance. Wrapping keeps long lines visible without horizontal scrolling.")
             }
         }
+        .formStyle(.grouped)
+        .padding(8)
+    }
+}
+
+// MARK: - Preview
+
+private struct PreviewSettingsPane: View {
+    @EnvironmentObject private var preferences: AppPreferences
+
+    var body: some View {
+        Form {
+            SettingsPaneHeader(
+                title: "Preview",
+                subtitle: "Typography and component styling for the live document.",
+                systemImage: "eye.fill"
+            )
+
+            Section {
+                LabeledContent("Font family") {
+                    TextField("CSS font stack", text: $preferences.previewFontFamily)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: 360)
+                }
+                SettingsSliderRow(
+                    title: "Font size",
+                    value: $preferences.previewFontSize,
+                    range: 12...28,
+                    step: 1
+                ) { "\(Int($0)) pt" }
+                SettingsSliderRow(
+                    title: "Line height",
+                    value: $preferences.previewLineHeight,
+                    range: 1.2...2.2,
+                    step: 0.1
+                ) { String(format: "%.1f", $0) }
+                SettingsSliderRow(
+                    title: "Paragraph spacing",
+                    value: $preferences.previewParagraphSpacing,
+                    range: 0.4...2.0,
+                    step: 0.1
+                ) { String(format: "%.1f", $0) }
+                SettingsSliderRow(
+                    title: "Page width",
+                    value: $preferences.previewPageWidth,
+                    range: 560...1100,
+                    step: 20
+                ) { "\(Int($0)) px" }
+            } header: {
+                Text("Typography")
+            } footer: {
+                Text("Page width shapes the paper card in preview. PDF export always uses A4 with 1″ margins.")
+            }
+
+            Section {
+                Picker("Table border", selection: $preferences.tableBorderStyle) {
+                    Text("Solid").tag("solid")
+                    Text("Dashed").tag("dashed")
+                    Text("Dotted").tag("dotted")
+                    Text("None").tag("none")
+                }
+                .pickerStyle(.segmented)
+
+                Picker("Code blocks", selection: $preferences.codeBlockTheme) {
+                    Text("Auto").tag("auto")
+                    Text("Light").tag("light")
+                    Text("Dark").tag("dark")
+                }
+
+                Picker("Mermaid", selection: $preferences.mermaidTheme) {
+                    Text("Default").tag("default")
+                    Text("Dark").tag("dark")
+                    Text("Forest").tag("forest")
+                    Text("Neutral").tag("neutral")
+                    Text("Base").tag("base")
+                }
+            } header: {
+                Text("Components")
+            }
+        }
+        .formStyle(.grouped)
+        .padding(8)
+    }
+}
+
+// MARK: - Themes
+
+private struct ThemesSettingsPane: View {
+    @EnvironmentObject private var preferences: AppPreferences
+    @State private var themesSubpane = ThemesSubpane.studio
+
+    private enum ThemesSubpane: String, CaseIterable, Identifiable {
+        case studio = "Studio"
+        case custom = "Custom"
+        case legacy = "Overrides"
+
+        var id: String { rawValue }
     }
 
-    private var themesTab: some View {
-        Form {
-            Section("Ready-made") {
-                Picker("Theme", selection: $preferences.selectedThemeID) {
-                    ForEach(PreviewTheme.pickerThemes) { theme in
-                        Text(theme.displayName).tag(theme.id)
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 14) {
+                SettingsPaneHeader(
+                    title: "Themes",
+                    subtitle: "Studio document palettes and a full custom builder.",
+                    systemImage: "paintpalette.fill"
+                )
+
+                Picker("Pane", selection: $themesSubpane) {
+                    ForEach(ThemesSubpane.allCases) { pane in
+                        Text(pane.rawValue).tag(pane)
                     }
                 }
-                Text("Studio Boardroom / Paper / Cool use serif headings on a paper page; accents are teal or amber (no purple).")
-                    .foregroundStyle(.secondary)
-                    .font(.caption)
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 12)
 
-            Section("Custom theme builder") {
-                Text("Set colors for each document component, then Save.")
+            Divider()
+
+            Group {
+                switch themesSubpane {
+                case .studio:
+                    studioPane
+                case .custom:
+                    customPane
+                case .legacy:
+                    legacyPane
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+
+    private var studioPane: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Choose a Studio theme. Changes apply immediately to the open document.")
+                    .font(.callout)
                     .foregroundStyle(.secondary)
-                    .font(.caption)
 
-                Toggle("Dark paper", isOn: $preferences.customThemeDraft.isDark)
-
-                Group {
-                    hexField("Stage (behind page)", text: $preferences.customThemeDraft.stage)
-                    hexField("Paper (page)", text: $preferences.customThemeDraft.paper)
-                    hexField("Paragraph text", text: $preferences.customThemeDraft.text)
-                    hexField("Headings", text: $preferences.customThemeDraft.heading)
-                    hexField("Links", text: $preferences.customThemeDraft.link)
-                    hexField("Accent (lists / HR / marks)", text: $preferences.customThemeDraft.accent)
-                    hexField("Border", text: $preferences.customThemeDraft.border)
-                    hexField("Code background", text: $preferences.customThemeDraft.codeBg)
-                    hexField("Code text", text: $preferences.customThemeDraft.codeText)
-                    hexField("Blockquote border", text: $preferences.customThemeDraft.quoteBorder)
-                    hexField("Blockquote fill", text: $preferences.customThemeDraft.quoteBg)
-                    hexField("Table header bg", text: $preferences.customThemeDraft.theadBg)
-                    hexField("Table header text", text: $preferences.customThemeDraft.theadText)
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 152), spacing: 12)],
+                    spacing: 12
+                ) {
+                    ForEach(PreviewTheme.pickerThemes) { theme in
+                        ThemeCard(
+                            theme: theme,
+                            isSelected: preferences.selectedThemeID == theme.id
+                        ) {
+                            preferences.selectedThemeID = theme.id
+                        }
+                    }
                 }
 
-                TextField("Heading font (CSS)", text: $preferences.customThemeDraft.displayFont)
-                TextField("Body font (CSS)", text: $preferences.customThemeDraft.bodyFont)
+                Text("Boardroom, Paper, and Cool use serif headings on a paper page with teal or amber accents.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(20)
+        }
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
 
-                HStack {
+    private var customPane: some View {
+        Form {
+            Section {
+                Text("Tune every document token, then Save. The toolbar switches to Custom.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Toggle("Dark paper", isOn: $preferences.customThemeDraft.isDark)
+            } header: {
+                Text("Custom theme builder")
+            }
+
+            Section("Surfaces") {
+                HexColorField("Stage (behind page)", text: $preferences.customThemeDraft.stage)
+                HexColorField("Paper (page)", text: $preferences.customThemeDraft.paper)
+                HexColorField("Border", text: $preferences.customThemeDraft.border)
+            }
+
+            Section("Type & accent") {
+                HexColorField("Paragraph text", text: $preferences.customThemeDraft.text)
+                HexColorField("Headings", text: $preferences.customThemeDraft.heading)
+                HexColorField("Links", text: $preferences.customThemeDraft.link)
+                HexColorField("Accent", text: $preferences.customThemeDraft.accent)
+            }
+
+            Section("Code & callouts") {
+                HexColorField("Code background", text: $preferences.customThemeDraft.codeBg)
+                HexColorField("Code text", text: $preferences.customThemeDraft.codeText)
+                HexColorField("Blockquote border", text: $preferences.customThemeDraft.quoteBorder)
+                HexColorField("Blockquote fill", text: $preferences.customThemeDraft.quoteBg)
+            }
+
+            Section("Tables") {
+                HexColorField("Header background", text: $preferences.customThemeDraft.theadBg)
+                HexColorField("Header text", text: $preferences.customThemeDraft.theadText)
+            }
+
+            Section("Fonts") {
+                LabeledContent("Heading font") {
+                    TextField("CSS", text: $preferences.customThemeDraft.displayFont)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: 320)
+                }
+                LabeledContent("Body font") {
+                    TextField("CSS", text: $preferences.customThemeDraft.bodyFont)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: 320)
+                }
+            }
+
+            Section {
+                HStack(spacing: 10) {
                     Button("Save Custom Theme") {
                         preferences.saveCustomTheme()
                     }
                     .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(nsColor: NSColor(calibratedRed: 0.06, green: 0.46, blue: 0.43, alpha: 1)))
 
                     Button("Load from current built-in") {
                         preferences.loadDraftFromCurrentBuiltIn()
                     }
 
-                    Button("Reset to Studio Boardroom", role: .destructive) {
+                    Button("Reset to Boardroom", role: .destructive) {
                         preferences.resetCustomThemeToMono()
                     }
                 }
-
-                Text("After Save, toolbar theme becomes Custom and preview updates.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
+        }
+        .formStyle(.grouped)
+        .padding(.horizontal, 4)
+    }
 
-            Section("Legacy quick override") {
+    private var legacyPane: some View {
+        Form {
+            Section {
                 Toggle("Override 3 colors on built-in themes", isOn: $preferences.useCustomColors)
                 if preferences.useCustomColors {
-                    TextField("Background (#hex)", text: $preferences.customBackground)
-                    TextField("Text (#hex)", text: $preferences.customTextColor)
-                    TextField("Heading (#hex)", text: $preferences.customHeadingColor)
+                    HexColorField("Background", text: $preferences.customBackground)
+                    HexColorField("Text", text: $preferences.customTextColor)
+                    HexColorField("Heading", text: $preferences.customHeadingColor)
                 }
+            } header: {
+                Text("Quick overrides")
+            } footer: {
+                Text("Prefer the Custom builder for full Studio tokens. These three fields are kept for older workflows.")
             }
         }
+        .formStyle(.grouped)
+        .padding(.horizontal, 4)
     }
+}
 
-    private var exportTab: some View {
-        Form {
-            Text("PDF export uses full multipage A4 (210 × 297 mm) with 1 inch (25.4 mm) margins on all sides, and preserves theme backgrounds (table headers, code chips, zebra rows).")
-                .foregroundStyle(.secondary)
-            Text("Preview can stay screen-fit; PDF flattens the page card and paginates the whole document (content is not cropped to a single slice).")
-                .foregroundStyle(.secondary)
-            Text("HTML export writes a self-contained file matching the live preview: same stage background, paper card, theme colors, plus inlined highlight / KaTeX / Mermaid so it looks correct in any browser.")
-                .foregroundStyle(.secondary)
-            Text("Use File → Export or the toolbar export menu while a document is open.")
-                .foregroundStyle(.secondary)
+private struct ThemeCard: View {
+    let theme: PreviewTheme
+    let isSelected: Bool
+    let action: () -> Void
+
+    private var stage: Color { Color(hexString: theme.stageColor.isEmpty ? theme.backgroundColor : theme.stageColor) ?? .gray }
+    private var paper: Color { Color(hexString: theme.paperColor.isEmpty ? theme.backgroundColor : theme.paperColor) ?? .white }
+    private var accent: Color { Color(hexString: theme.accentColor) ?? .teal }
+    private var heading: Color { Color(hexString: theme.headingColor) ?? .primary }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
+                ZStack(alignment: .topLeading) {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(stage)
+                        .frame(height: 72)
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(paper)
+                        .shadow(color: .black.opacity(theme.isDark ? 0.35 : 0.08), radius: 3, y: 1)
+                        .padding(10)
+                        .overlay(alignment: .topLeading) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Capsule()
+                                    .fill(heading.opacity(0.85))
+                                    .frame(width: 52, height: 5)
+                                Capsule()
+                                    .fill(heading.opacity(0.35))
+                                    .frame(width: 40, height: 4)
+                                Capsule()
+                                    .fill(accent)
+                                    .frame(width: 28, height: 4)
+                                    .padding(.top, 2)
+                            }
+                            .padding(18)
+                        }
+                }
+
+                HStack(spacing: 6) {
+                    Text(theme.displayName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color(nsColor: NSColor(calibratedRed: 0.06, green: 0.46, blue: 0.43, alpha: 1)))
+                    }
+                }
+
+                HStack(spacing: 4) {
+                    swatch(stage)
+                    swatch(paper)
+                    swatch(accent)
+                    swatch(Color(hexString: theme.theadBackground) ?? accent)
+                }
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(
+                        isSelected
+                            ? Color(nsColor: NSColor(calibratedRed: 0.06, green: 0.46, blue: 0.43, alpha: 1))
+                            : Color.primary.opacity(0.08),
+                        lineWidth: isSelected ? 2 : 1
+                    )
+            )
         }
+        .buttonStyle(.plain)
     }
 
-    private func hexField(_ title: String, text: Binding<String>) -> some View {
-        HStack {
-            Text(title)
-                .frame(width: 180, alignment: .leading)
-            TextField("#hex / rgba()", text: text)
-                .textFieldStyle(.roundedBorder)
-                .font(.system(.body, design: .monospaced))
+    private func swatch(_ color: Color) -> some View {
+        Circle()
+            .fill(color)
+            .frame(width: 10, height: 10)
+            .overlay(Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+    }
+}
+
+// MARK: - Export
+
+private struct ExportSettingsPane: View {
+    var body: some View {
+        Form {
+            SettingsPaneHeader(
+                title: "Export",
+                subtitle: "How PDF and HTML leave Markoder — matching the live Studio preview.",
+                systemImage: "square.and.arrow.up"
+            )
+
+            Section {
+                ExportFeatureCard(
+                    title: "PDF (A4)",
+                    systemImage: "doc.richtext",
+                    detail: "Full multipage A4 (210 × 297 mm) with 1 inch (25.4 mm) margins. Theme fills for table headers, code chips, and zebra rows are preserved."
+                )
+                ExportFeatureCard(
+                    title: "HTML",
+                    systemImage: "chevron.left.forwardslash.chevron.right",
+                    detail: "Self-contained file matching the live preview: stage, paper card, theme colors, plus inlined highlight.js, KaTeX, and Mermaid."
+                )
+                ExportFeatureCard(
+                    title: "Copy HTML",
+                    systemImage: "doc.on.clipboard",
+                    detail: "Places the same themed standalone HTML on the clipboard for pasting into other tools."
+                )
+            } header: {
+                Text("Formats")
+            } footer: {
+                Text("Use File → Export, the Export menu, or the toolbar share control while a document is open. Preview can stay screen-fit; PDF flattens the page card and paginates the whole document.")
+            }
+
+            Section {
+                LabeledContent("Shortcut") {
+                    Text("⇧⌘E")
+                        .font(.body.monospaced())
+                        .foregroundStyle(.secondary)
+                }
+                Text("Exports PDF from the frontmost document.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Quick actions")
+            }
+        }
+        .formStyle(.grouped)
+        .padding(8)
+    }
+}
+
+private struct ExportFeatureCard: View {
+    let title: String
+    let systemImage: String
+    let detail: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.primary.opacity(0.06))
+                    .frame(width: 36, height: 36)
+                Image(systemName: systemImage)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color(nsColor: NSColor(calibratedRed: 0.06, green: 0.46, blue: 0.43, alpha: 1)))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.body.weight(.semibold))
+                Text(detail)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+// MARK: - About
+
+private struct AboutSettingsPane: View {
+    var body: some View {
+        Form {
+            SettingsPaneHeader(
+                title: "About Markoder",
+                subtitle: "Native Markdown studio for macOS — by \(MarkoderSite.developerName).",
+                systemImage: "info.circle.fill"
+            )
+
+            Section {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color(nsColor: NSColor(calibratedRed: 0.06, green: 0.46, blue: 0.43, alpha: 1)),
+                                        Color(nsColor: NSColor(calibratedRed: 0.08, green: 0.35, blue: 0.45, alpha: 1))
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 56, height: 56)
+                        Image(systemName: "doc.richtext.fill")
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Markoder")
+                            .font(.title2.weight(.semibold))
+                        Text(MarkoderSite.versionLabel)
+                            .foregroundStyle(.secondary)
+                        Text("Paper-on-stage preview · Studio themes · PDF & HTML export")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 4)
+            }
+
+            Section {
+                LabeledContent("Developer") {
+                    Text(MarkoderSite.developerName)
+                        .fontWeight(.medium)
+                }
+                LabeledContent("Website") {
+                    Link("noncent.github.io", destination: MarkoderSite.home)
+                }
+                Button {
+                    NSWorkspace.shared.open(MarkoderSite.home)
+                } label: {
+                    Label("Open website", systemImage: "safari")
+                }
+            } header: {
+                Text("Author")
+            } footer: {
+                Text("Copyright © \(MarkoderSite.developerName). Please keep author credit visible.")
+            }
+
+            Section {
+                LabeledContent("License") {
+                    Text(MarkoderSite.licenseName)
+                        .fontWeight(.medium)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    licenseBullet("Free to use for personal and brand/company work — no usage fee or feature bar.")
+                    licenseBullet("Keep the author name \(MarkoderSite.developerName) and Markoder identity.")
+                    licenseBullet("Source is for your own use and study — not a free commercial-product license.")
+                    licenseBullet("Do not redistribute, rebrand, rename, or sell Markoder (or modified forks) as software without permission.")
+                    licenseBullet("For commercial redistribution, OEM, or white-label rights, contact the author.")
+                }
+                .padding(.vertical, 2)
+
+                Link(destination: MarkoderSite.home) {
+                    Label("Contact author for commercial licensing", systemImage: "envelope.open")
+                }
+            } header: {
+                Text("License")
+            } footer: {
+                Text("Full terms are in the LICENSE file shipped with the project. Use is free; commercial redistribution of the app or source requires a separate license.")
+            }
+        }
+        .formStyle(.grouped)
+        .padding(8)
+    }
+
+    private func licenseBullet(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(Color(nsColor: NSColor(calibratedRed: 0.06, green: 0.46, blue: 0.43, alpha: 1)))
+                .font(.body)
+            Text(text)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

@@ -27,8 +27,25 @@ struct MarkoderApp: App {
             SettingsView()
                 .environmentObject(appPreferences)
                 .environmentObject(recentFilesStore)
-                .frame(minWidth: 520, minHeight: 420)
         }
+
+        Window("About Markoder", id: "about") {
+            AboutMarkoderView()
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
+
+        Window("Markoder Help", id: "help") {
+            HelpMarkoderView()
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
+
+        Window("Keyboard Shortcuts", id: "shortcuts") {
+            ShortcutsHelpView()
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
     }
 }
 
@@ -96,7 +113,16 @@ enum LayoutMode: String, CaseIterable, Identifiable {
 }
 
 struct MarkoderCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
+
     var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About Markoder") {
+                openWindow(id: "about")
+            }
+        }
+
         CommandGroup(replacing: .newItem) {
             Button("New Document") {
                 NSDocumentController.shared.newDocument(nil)
@@ -145,6 +171,37 @@ struct MarkoderCommands: Commands {
 
             Button("Copy HTML") {
                 NotificationCenter.default.post(name: .markoderCopyHTML, object: nil)
+            }
+        }
+
+        CommandGroup(replacing: .help) {
+            Button("Markoder Help") {
+                openWindow(id: "help")
+            }
+            .keyboardShortcut("?", modifiers: [.command, .shift])
+
+            Button("Keyboard Shortcuts") {
+                openWindow(id: "shortcuts")
+            }
+
+            Divider()
+
+            Button("Visit Website…") {
+                NSWorkspace.shared.open(MarkoderSite.home)
+            }
+
+            Button("Commercial Licensing…") {
+                NSWorkspace.shared.open(MarkoderSite.home)
+            }
+
+            Divider()
+
+            Button("Markoder Settings…") {
+                openSettings()
+            }
+
+            Button("About Markoder") {
+                openWindow(id: "about")
             }
         }
     }

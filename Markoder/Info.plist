@@ -23,7 +23,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © Markoder. Internal team use.</string>
+	<string>Copyright © Nono (Noncent). Markoder Fair Use License.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

@@ -84,6 +84,7 @@ Open [`Samples/welcome.md`](Samples/welcome.md) to verify Mermaid, math, tables,
 | Preview | Font family/size, line height, spacing, page width, table/code/Mermaid themes |
 | Themes | Studio presets + custom component colors |
 | Export | A4 PDF / themed HTML notes |
+| About | Developer, website, Markoder Fair Use License |
 
 ## Architecture
 
@@ -100,6 +101,16 @@ Markoder/
 BundledWeb/     Vendored mermaid, katex, highlight.js
 ```
 
+## About
+
+- **Developer:** Nono (Noncent)
+- **Website:** [https://noncent.github.io/](https://noncent.github.io/)
+
 ## License
 
-Internal / open sharing as configured by the owner (nono / noncent).
+**Markoder Fair Use License** — see [`LICENSE`](LICENSE).
+
+- Free to **use** for personal and brand/company work (no usage fee).
+- Author credit **Nono (Noncent)** must be kept.
+- Source is for your own use/study — **not** a free commercial-product license.
+- Redistributing, rebranding, or selling Markoder (or modified forks) as software requires a **commercial license** from the author: [https://noncent.github.io/](https://noncent.github.io/).
