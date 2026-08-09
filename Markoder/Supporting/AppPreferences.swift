@@ -166,7 +166,14 @@ final class AppPreferences: ObservableObject {
         } else {
             layoutMode = LayoutMode(rawValue: storedLayout) ?? .split
         }
-        selectedThemeID = defaults.string(forKey: Keys.themeID) ?? PreviewTheme.enterpriseClean.id
+        selectedThemeID = defaults.string(forKey: Keys.themeID)
+            ?? defaults.string(forKey: "selectedThemeID")
+            ?? PreviewTheme.enterpriseClean.id
+        // Drop legacy duplicate key so captures / scripts writing themeID always win.
+        defaults.removeObject(forKey: "selectedThemeID")
+        if selectedThemeID == "custom", (defaults.string(forKey: Keys.customThemeJSON) ?? "").isEmpty {
+            selectedThemeID = PreviewTheme.enterpriseClean.id
+        }
         editorFontSize = defaults.object(forKey: Keys.editorFontSize) as? Double ?? 13
         editorLineWrapping = defaults.object(forKey: Keys.editorLineWrapping) as? Bool ?? true
         showLineNumbers = defaults.object(forKey: Keys.showLineNumbers) as? Bool ?? true

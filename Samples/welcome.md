@@ -1,38 +1,37 @@
 ---
-title: Team Handbookkss
-author: Internal Docs
+title: Markoder Sample Handbook
+author: nono
 ---
-
-# Welcome sample for Markoderss
 
 # Markoder Sample
 
-This file exercises core Markdown features used by internal teams.
+Live Markdown editing with a designed HTML document preview — themes, tables, code, diagrams, and math.
 
 ## Formatting
 
-**Bold**, *italic*, ~~strike~~, and `inline code`.
+**Bold**, *italic*, ~~strike~~, and `inline code` chips.
 
-> Enterprise tip: keep diagrams and math close to the decision they explain.
+> Studio tip: keep diagrams and math next to the decision they explain.
 
-## Lists
+## Checklist
 
 1. Open a `.md` file
-2. Edit in the left pane
-3. Watch live preview update
+2. Edit in the split editor
+3. Switch Studio themes from the toolbar
 
-- Task ready
-- [x] Theme switch verified
+- [x] Live preview
+- [x] Theme switch
 - [ ] Export PDF when ready
 
-## Table
+## Feature matrix
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Live preview | Ready | Theme-aware |
+| Live preview | Ready | Paper-on-stage document UI |
 | Mermaid | Bundled | Offline |
 | Math | KaTeX | Offline |
-| PDF export | A4 | Print-ready |
+| PDF export | A4 | 1″ margins + theme fills |
+| HTML export | Themed | Self-contained |
 
 ## Code
 
@@ -40,7 +39,7 @@ This file exercises core Markdown features used by internal teams.
 struct MarkoderApp: App {
     var body: some Scene {
         DocumentGroup(newDocument: MarkdownDocument()) { file in
-            ContentView(document: file.$document)
+            ContentView(document: file.$document, fileURL: file.fileURL)
         }
     }
 }
@@ -52,7 +51,7 @@ struct MarkoderApp: App {
 flowchart LR
   A[Markdown] --> B[Render]
   B --> C[Preview]
-  C --> D[PDF]
+  C --> D[PDF / HTML]
 ```
 
 ## Math
@@ -62,4 +61,3 @@ Inline: $E = mc^2$
 $$
 \int_a^b f(x)\,dx = F(b) - F(a)
 $$
-te or glo

@@ -1,8 +1,34 @@
 # Markoder
 
-Native macOS Markdown editor and live preview app for internal enterprise teams.
+Native macOS Markdown editor with a designed HTML document preview — split editing, Studio themes, Mermaid, math, and A4 PDF/HTML export.
 
-**Stack:** Swift · SwiftUI · AppKit (`NSTextView`) · WKWebView · Apple `swift-markdown`
+**Stack:** Swift · SwiftUI · AppKit · WKWebView · Apple `swift-markdown`
+
+## Preview
+
+Split editor + live document preview (`Samples/welcome.md`):
+
+![Markoder split preview](docs/screenshots/hero-studio-deck.png)
+
+### Studio themes
+
+| Studio Boardroom / Paper | Studio Ink (dark) |
+|---|---|
+| ![Boardroom](docs/screenshots/theme-enterprise-split.png) | ![Ink](docs/screenshots/theme-dark-split.png) |
+
+| Studio Cool | Studio Warm |
+|---|---|
+| ![Cool](docs/screenshots/theme-github-split.png) | ![Warm](docs/screenshots/theme-sepia-split.png) |
+
+| Studio Paper | Studio Deck |
+|---|---|
+| ![Paper](docs/screenshots/theme-light-split.png) | ![Deck](docs/screenshots/theme-presentation-split.png) |
+
+Regenerate screenshots locally:
+
+```bash
+./scripts/capture-screenshots.sh
+```
 
 ## Features
 
@@ -15,10 +41,11 @@ Native macOS Markdown editor and live preview app for internal enterprise teams.
 - Configurable autosave
 - Live preview: headings, emphasis, lists, task lists, tables, code, blockquotes, images, links
 - Front matter display / ignore preferences
-- Themes: Light, Dark, Sepia, GitHub, Enterprise Clean, High Contrast, Presentation
+- Studio themes: Boardroom, Paper, Cool, Ink, Warm, Deck, High Contrast + Custom builder
 - Customizable preview typography, colors, table borders, code theme, Mermaid theme
 - Offline Mermaid diagrams, KaTeX math, highlight.js code highlighting
-- Export PDF (A4) and HTML; copy HTML
+- Export PDF (A4, 1″ margins) and themed self-contained HTML; copy HTML
+- AI Markdown cleanup (HR / dashes / emoji) for preview and edit
 
 ## Requirements
 
@@ -39,30 +66,12 @@ In Xcode: select the **Markoder** scheme → **My Mac** → Run.
 Or CLI:
 
 ```bash
-xcodegen generate
-xcodebuild -project Markoder.xcodeproj -scheme Markoder -configuration Release -destination 'platform=macOS' build
+./scripts/install-to-applications.sh
 ```
 
-## Share with internal teams (GitHub)
+## Sample
 
-1. Push this repo to your internal GitHub org.
-2. Tag a release: `git tag v1.0.0 && git push origin v1.0.0`
-3. GitHub Actions builds and attaches `Markoder-macOS.zip` to the Release.
-4. Teammates download the zip, extract `Markoder.app`, and move it to `/Applications`.
-
-Release notes starter: [`.github/RELEASE_NOTES_TEMPLATE.md`](.github/RELEASE_NOTES_TEMPLATE.md)
-
-### Gatekeeper (unsigned / ad-hoc builds)
-
-CI builds with `CODE_SIGNING_ALLOWED=NO`. First launch:
-
-```bash
-xattr -cr /Applications/Markoder.app
-```
-
-Or right-click the app → **Open** → confirm.
-
-For Developer ID + notarization, set signing secrets in Xcode / CI and re-enable code signing in the workflow.
+Open [`Samples/welcome.md`](Samples/welcome.md) to verify Mermaid, math, tables, front matter, and themes.
 
 ## Preferences
 
@@ -70,11 +79,11 @@ For Developer ID + notarization, set signing secrets in Xcode / CI and re-enable
 
 | Tab | Options |
 |-----|---------|
-| General | Autosave, front matter, recent files |
+| General | Autosave, reopen last document, AI cleanup, front matter, recent files |
 | Editor | Font size, wrap, line numbers, syntax highlight |
 | Preview | Font family/size, line height, spacing, page width, table/code/Mermaid themes |
-| Themes | Built-in themes + optional color overrides |
-| Export | A4 PDF / HTML notes |
+| Themes | Studio presets + custom component colors |
+| Export | A4 PDF / themed HTML notes |
 
 ## Architecture
 
@@ -85,24 +94,12 @@ Markoder/
   Editor/       NSTextView + line numbers
   Preview/      WKWebView bridge
   Rendering/    swift-markdown → HTML + transforms
-  Themes/       Built-in theme definitions
+  Themes/       Studio document themes
   Settings/     Preferences UI
   Export/       PDF A4 + HTML
-BundledWeb/     Vendored mermaid, katex, highlight.js (folder reference)
-Web/            Source mirror of web assets (optional)
+BundledWeb/     Vendored mermaid, katex, highlight.js
 ```
-
-> Note: XcodeGen 2.46 ignores top-level `resources:` with some project formats. This project attaches `BundledWeb` and `Assets.xcassets` via `sources` entries with `buildPhase: resources`.
-
-Extensibility hooks:
-
-- `MarkdownTransform` / `MarkdownTransformPipeline.register(_:)`
-- `ThemeProviding`
-
-## Sample
-
-Open [`Samples/welcome.md`](Samples/welcome.md) to verify Mermaid, math, tables, and front matter.
 
 ## License
 
-Internal team use. Adjust as needed for your organization.
+Internal / open sharing as configured by the owner (nono / noncent).
