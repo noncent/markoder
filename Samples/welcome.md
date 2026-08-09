@@ -5,23 +5,7 @@ author: nono
 
 # Markoder Sample
 
-Live Markdown editing with a designed HTML document preview — themes, tables, code, diagrams, and math.
-
-## Formatting
-
-**Bold**, *italic*, ~~strike~~, and `inline code` chips.
-
-> Studio tip: keep diagrams and math next to the decision they explain.
-
-## Checklist
-
-1. Open a `.md` file
-2. Edit in the split editor
-3. Switch Studio themes from the toolbar
-
-- [x] Live preview
-- [x] Theme switch
-- [ ] Export PDF when ready
+Designed Markdown preview — Studio themes, tables, code, diagrams, and math.
 
 ## Feature matrix
 
@@ -32,6 +16,16 @@ Live Markdown editing with a designed HTML document preview — themes, tables, 
 | Math | KaTeX | Offline |
 | PDF export | A4 | 1″ margins + theme fills |
 | HTML export | Themed | Self-contained |
+
+## Formatting
+
+**Bold**, *italic*, ~~strike~~, and `inline code` chips.
+
+> Studio tip: keep diagrams and math next to the decision they explain.
+
+- [x] Live preview
+- [x] Theme switch
+- [ ] Export PDF when ready
 
 ## Code
 
