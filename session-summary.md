@@ -1,24 +1,23 @@
 # Session Summary — Markoder
 
-**Date:** 2026-08-09
+**Date:** 2026-08-10
 
-## Done — Professional HTML Document Preview (Studio editorial)
+## Done — Quality & feature pass (1.0.1)
 
-### Document design system
-- Unified `documentStylesheet()`: paper on stage, soft screen shadow, serif H1/H2 + sans body
-- Accent mark under H1 (`h1::after`), callout-style blockquotes, polished tables/code
-- PDF: flat paper, print-color-adjust + NSPrintBackgrounds keep thead/code/zebra fills
+### Reliability / UX
+- Status bar: words · chars · reading time · Ready / error / assets missing
+- Preview **Reload** button + explicit WKWebView error page
+- http(s) links open in the default browser
+- BundledWeb critical-asset validation (preview + HTML export)
+- Export suggested name from front-matter `title`; success alerts
 
-### Studio palettes (stable IDs)
-- Studio Boardroom (default), Paper, Cool, Ink, Warm, Deck, High Contrast, Custom
-- Teal / amber accents — no purple
-- Tokens: stage, paper, accent, thead, displayFont, bodyFont
+### Tests & docs
+- `MarkoderTests` for `FrontMatterParser`, `AIMarkdownCleanup`, `DocumentStats`, `ExportNaming`
+- `CONTRIBUTING.md`, `docs/SMOKE_TEST.md`, README troubleshooting
 
-### WYSIWYG
-- Live preview: WKWebView + full `renderedHTML`
-- HTML export: self-contained themed + inlined runtime
-- PDF: `pdfPrintStylesheet` + same scripts
+### Version
+- `project.yml` → marketing **1.0.1**, build **2**
 
-### Install
-- `/Applications/Markoder.app` **v1.0.2 (4)**
-- `dist/Markoder.app`
+## Prior — Studio document preview
+- Paper-on-stage themes, WKWebView live preview, themed HTML/PDF export
+- About / Help menus, Fair Use license, v1.0.0 GitHub release packaging

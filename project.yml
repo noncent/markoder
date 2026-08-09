@@ -45,12 +45,30 @@ targets:
         CODE_SIGNING_ALLOWED: YES
         COMBINE_HIDPI_IMAGES: YES
         GENERATE_INFOPLIST_FILE: NO
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0.1"
+        CURRENT_PROJECT_VERSION: "2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         OTHER_CODE_SIGN_FLAGS: "--identifier=com.markoder.app"
         # Prevent DerivedData/Debug builds from stealing .md "Open With" from /Applications
         REGISTER_APP_WITH_LAUNCHSERVICES: NO
+        ENABLE_TESTABILITY: YES
     scheme:
-      testTargets: []
+      testTargets:
+        - MarkoderTests
       gatherCoverageData: false
+  MarkoderTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: MarkoderTests
+    dependencies:
+      - target: Markoder
+      - package: swift-markdown
+        product: Markdown
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.markoder.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_ALLOWED: YES
+        MACOSX_DEPLOYMENT_TARGET: "14.0"

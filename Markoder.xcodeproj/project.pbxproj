@@ -26,13 +26,27 @@
 		B761209E9A24317A45EC7461 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = BB7B9B596056C1A05B865B6F /* Markdown */; };
 		C425969058C15A3EFDFE1542 /* WebResourceProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2016EF8FF70BA1C22D9B8051 /* WebResourceProvider.swift */; };
 		C6BE7D55414473760C8DFFC9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8E6CBFED6E9F7848F19BB1BB /* Assets.xcassets */; };
+		C9C388FCB820EA5CD301BEC9 /* MarkoderCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC1A9D514A93F749B58431EB /* MarkoderCoreTests.swift */; };
 		D27490BF2B6A36C347B7609C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEE70993F0BE88EFD6CE258D /* SettingsView.swift */; };
+		D293B81CFEA1EF60197343D4 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = F1FFDC607660A4C8AFE6F95D /* Markdown */; };
 		DA3D6ED4A1D86CB2A8406174 /* PreviewTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DDD60302474064441CD488E /* PreviewTheme.swift */; };
+		DC7D4F42F9032E3A22309161 /* DocumentStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06861FE4196C9D163188861A /* DocumentStats.swift */; };
 		FC8689CD6DC19E1BC8756E37 /* MarkdownTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A035C4D6ACBA9D99CF29815 /* MarkdownTransform.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7DAC9E8B6A22A70D830766EC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DCB8DA5DEB8AEE1A786EC6A0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CFE7636DCCA4F639A6D1B2D9;
+			remoteInfo = Markoder;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		05309BF8805C0C69B806B983 /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
+		06861FE4196C9D163188861A /* DocumentStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStats.swift; sourceTree = "<group>"; };
 		0CEFC0B112A251BE3F76FF26 /* MarkdownTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTextView.swift; sourceTree = "<group>"; };
 		10860405BA784FC99D82FD45 /* AboutHelpViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutHelpViews.swift; sourceTree = "<group>"; };
 		114C097D1BBCA9CF78855BF8 /* MarkoderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkoderApp.swift; sourceTree = "<group>"; };
@@ -45,7 +59,9 @@
 		6D1CE460188B20F2F4053839 /* MarkdownPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPipeline.swift; sourceTree = "<group>"; };
 		7DDD60302474064441CD488E /* PreviewTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewTheme.swift; sourceTree = "<group>"; };
 		8E6CBFED6E9F7848F19BB1BB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BC1A9D514A93F749B58431EB /* MarkoderCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkoderCoreTests.swift; sourceTree = "<group>"; };
 		BEE70993F0BE88EFD6CE258D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C4CF0318D69EF7CF7E45C03A /* MarkoderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarkoderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C5733FFAC4B6EF5E8781E5A8 /* BundledWeb */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BundledWeb; sourceTree = SOURCE_ROOT; };
 		C7E870891E613E0349C994E1 /* PreviewHTMLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewHTMLBuilder.swift; sourceTree = "<group>"; };
 		CF8C9CC2F846E0D2E05EFA7C /* MarkdownHTMLRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownHTMLRenderer.swift; sourceTree = "<group>"; };
@@ -62,6 +78,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				B761209E9A24317A45EC7461 /* Markdown in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8A14F1BBE24FF78651E19E19 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D293B81CFEA1EF60197343D4 /* Markdown in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +114,7 @@
 			children = (
 				C5733FFAC4B6EF5E8781E5A8 /* BundledWeb */,
 				0BDDBF49AD8C0AAB04092B61 /* Markoder */,
+				4BB09DA0D9B32A75E7881AF8 /* MarkoderTests */,
 				AE2F1D964638FB50AC65433C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -98,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				05309BF8805C0C69B806B983 /* AppPreferences.swift */,
+				06861FE4196C9D163188861A /* DocumentStats.swift */,
 				5E7D54B30F735755491BA80D /* NativeHTMLPreview.swift */,
 				E743B88EED355DEBD74B969F /* NSColor+Hex.swift */,
 				6BDFF6F193A3CEAAD3923B8F /* RecentFilesStore.swift */,
@@ -124,6 +150,14 @@
 				7DDD60302474064441CD488E /* PreviewTheme.swift */,
 			);
 			path = Themes;
+			sourceTree = "<group>";
+		};
+		4BB09DA0D9B32A75E7881AF8 /* MarkoderTests */ = {
+			isa = PBXGroup;
+			children = (
+				BC1A9D514A93F749B58431EB /* MarkoderCoreTests.swift */,
+			);
+			path = MarkoderTests;
 			sourceTree = "<group>";
 		};
 		8BF25646AC7C5653E52B8E3C /* Settings */ = {
@@ -154,6 +188,7 @@
 			isa = PBXGroup;
 			children = (
 				67BADDEB2FB11DE64653B7FB /* Markoder.app */,
+				C4CF0318D69EF7CF7E45C03A /* MarkoderTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -187,6 +222,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		C61F0D2C56EEAAECB2F24F8A /* MarkoderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 34E438F1C6A5BCA369826F67 /* Build configuration list for PBXNativeTarget "MarkoderTests" */;
+			buildPhases = (
+				8C8E8B5BEF138982EB29F5BD /* Sources */,
+				8A14F1BBE24FF78651E19E19 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				230A15D4060A1F52BF14DCB3 /* PBXTargetDependency */,
+			);
+			name = MarkoderTests;
+			packageProductDependencies = (
+				F1FFDC607660A4C8AFE6F95D /* Markdown */,
+			);
+			productName = MarkoderTests;
+			productReference = C4CF0318D69EF7CF7E45C03A /* MarkoderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		CFE7636DCCA4F639A6D1B2D9 /* Markoder */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1A7E942CBEA5C0367CC29A76 /* Build configuration list for PBXNativeTarget "Markoder" */;
@@ -216,6 +271,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					C61F0D2C56EEAAECB2F24F8A = {
+						ProvisioningStyle = Manual;
+					};
 					CFE7636DCCA4F639A6D1B2D9 = {
 						ProvisioningStyle = Manual;
 					};
@@ -239,6 +297,7 @@
 			projectRoot = "";
 			targets = (
 				CFE7636DCCA4F639A6D1B2D9 /* Markoder */,
+				C61F0D2C56EEAAECB2F24F8A /* MarkoderTests */,
 			);
 		};
 /* End PBXProject section */
@@ -256,6 +315,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		8C8E8B5BEF138982EB29F5BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C9C388FCB820EA5CD301BEC9 /* MarkoderCoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9F5B8E21C6A30CCA5A8A2EEE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -264,6 +331,7 @@
 				5EF417172F217380D912FE39 /* AboutHelpViews.swift in Sources */,
 				40A517419597566A3550B64A /* AppPreferences.swift in Sources */,
 				5758AB8C9A143E0D84828F32 /* ContentView.swift in Sources */,
+				DC7D4F42F9032E3A22309161 /* DocumentStats.swift in Sources */,
 				398D7BC28E3586FE7CACF449 /* ExportService.swift in Sources */,
 				264A89492FEAFE235E2EAD04 /* MarkdownDocument.swift in Sources */,
 				0E2A8B0824B82D56A70B6BF0 /* MarkdownHTMLRenderer.swift in Sources */,
@@ -283,6 +351,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		230A15D4060A1F52BF14DCB3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CFE7636DCCA4F639A6D1B2D9 /* Markoder */;
+			targetProxy = 7DAC9E8B6A22A70D830766EC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		1C159D75590A58AB0A9247DE /* Debug */ = {
@@ -352,6 +428,26 @@
 			};
 			name = Debug;
 		};
+		5BBD285234284C00916BA784 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markoder.app/Contents/MacOS/Markoder";
+			};
+			name = Release;
+		};
 		603F52793F2AF37545140E87 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -360,14 +456,15 @@
 				CODE_SIGN_ENTITLEMENTS = Markoder/Markoder.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markoder/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				OTHER_CODE_SIGN_FLAGS = "--identifier=com.markoder.app";
 				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app;
 				PRODUCT_NAME = Markoder;
@@ -444,14 +541,15 @@
 				CODE_SIGN_ENTITLEMENTS = Markoder/Markoder.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markoder/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				OTHER_CODE_SIGN_FLAGS = "--identifier=com.markoder.app";
 				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app;
 				PRODUCT_NAME = Markoder;
@@ -459,6 +557,26 @@
 				SDKROOT = macosx;
 			};
 			name = Release;
+		};
+		D24F209CEB65345A9A658A20 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Markoder.app/Contents/MacOS/Markoder";
+			};
+			name = Debug;
 		};
 /* End XCBuildConfiguration section */
 
@@ -481,6 +599,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		34E438F1C6A5BCA369826F67 /* Build configuration list for PBXNativeTarget "MarkoderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D24F209CEB65345A9A658A20 /* Debug */,
+				5BBD285234284C00916BA784 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -496,6 +623,11 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		BB7B9B596056C1A05B865B6F /* Markdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42342A74B2BA65E37E7437C9 /* XCRemoteSwiftPackageReference "swift-markdown" */;
+			productName = Markdown;
+		};
+		F1FFDC607660A4C8AFE6F95D /* Markdown */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 42342A74B2BA65E37E7437C9 /* XCRemoteSwiftPackageReference "swift-markdown" */;
 			productName = Markdown;

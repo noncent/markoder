@@ -58,6 +58,9 @@ Regenerate screenshots locally:
 - Offline Mermaid diagrams, KaTeX math, highlight.js code highlighting
 - Export PDF (A4, 1″ margins) and themed self-contained HTML; copy HTML
 - AI Markdown cleanup (HR / dashes / emoji) for preview and edit
+- Status bar: word / character counts, reading-time estimate, preview reload
+- Safer http(s) link opening in the default browser
+- Export filenames prefer front-matter `title`; success / missing-asset feedback
 
 ## Requirements
 
@@ -81,6 +84,13 @@ Or CLI:
 ./scripts/install-to-applications.sh
 ```
 
+Unit tests:
+
+```bash
+xcodebuild -project Markoder.xcodeproj -scheme Markoder \
+  -destination 'platform=macOS' -derivedDataPath build/DerivedData test
+```
+
 Produce a GitHub-ready zip/dmg (universal when possible):
 
 ```bash
@@ -95,9 +105,21 @@ NOTARY_PROFILE=markoder \
 ./scripts/release.sh
 ```
 
+### Troubleshooting
+
+| Issue | Fix |
+|-------|-----|
+| `xcodegen: command not found` | `brew install xcodegen` |
+| Preview blank / Mermaid missing | Rebuild so `BundledWeb/` is copied; click **Reload** in the status bar |
+| Gatekeeper blocks downloaded app | Right-click → Open, or `xattr -cr /Applications/Markoder.app` — see [`docs/INSTALL.md`](docs/INSTALL.md) |
+| Wrong app opens `.md` files | Finder → Get Info → Open with → Markoder → Change All |
+| Tests not found | Run `xcodegen generate` so `MarkoderTests` is in the scheme |
+
+Contributor guide: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Smoke checklist: [`docs/SMOKE_TEST.md`](docs/SMOKE_TEST.md)
+
 ## Sample
 
-Open [`Samples/welcome.md`](Samples/welcome.md) to verify Mermaid, math, tables, front matter, and themes.
+Open [`Samples/welcome.md`](Samples/welcome.md) to verify Mermaid, math, tables, front matter, and themes. Follow [`docs/SMOKE_TEST.md`](docs/SMOKE_TEST.md) for a full pass.
 
 ## Preferences
 

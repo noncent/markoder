@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import AppKit
 
 /// Document preview: WKWebView loads full HTML5 page (theme document stylesheet).
 /// Mermaid / KaTeX / highlight are injected from BundledWeb.
@@ -7,7 +8,9 @@ struct MarkdownPreviewView: NSViewRepresentable {
     let html: String
     let resourceBaseURL: URL?
     var backgroundColor: NSColor = .textBackgroundColor
+    var reloadToken: Int = 0
     var onWebViewReady: ((WKWebView) -> Void)?
+    var onPreviewError: ((String?) -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -47,7 +50,8 @@ struct MarkdownPreviewView: NSViewRepresentable {
         context.coordinator.webView = webView
         context.coordinator.resourceBaseURL = resourceBaseURL ?? WebResourceProvider.baseURL
         context.coordinator.backgroundColor = backgroundColor
-        // Defer first load until after Auto Layout gives a non-zero frame.
+        context.coordinator.onPreviewError = onPreviewError
+        context.coordinator.reloadToken = reloadToken
         DispatchQueue.main.async {
             context.coordinator.load(html: html, in: webView, force: true)
         }
@@ -62,14 +66,18 @@ struct MarkdownPreviewView: NSViewRepresentable {
         context.coordinator.resourceBaseURL = resourceBaseURL ?? WebResourceProvider.baseURL
         context.coordinator.backgroundColor = backgroundColor
         context.coordinator.onWebViewReady = onWebViewReady
+        context.coordinator.onPreviewError = onPreviewError
         onWebViewReady?(webView)
-        // Ensure laid out before reload.
+
+        let forceReload = context.coordinator.reloadToken != reloadToken
+        context.coordinator.reloadToken = reloadToken
+
         if webView.bounds.width < 2 || webView.bounds.height < 2 {
             DispatchQueue.main.async {
-                context.coordinator.load(html: html, in: webView)
+                context.coordinator.load(html: html, in: webView, force: forceReload)
             }
         } else {
-            context.coordinator.load(html: html, in: webView)
+            context.coordinator.load(html: html, in: webView, force: forceReload)
         }
     }
 
@@ -138,30 +146,62 @@ struct MarkdownPreviewView: NSViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var lastHTML: String = "\u{0}"
+        var reloadToken: Int = 0
         weak var webView: WKWebView?
         var onWebViewReady: ((WKWebView) -> Void)?
+        var onPreviewError: ((String?) -> Void)?
         var resourceBaseURL: URL? = WebResourceProvider.baseURL
         var backgroundColor: NSColor = .textBackgroundColor
 
         func load(html: String, in webView: WKWebView, force: Bool = false) {
             guard force || lastHTML != html else { return }
             lastHTML = html
+            onPreviewError?(nil)
             let page = html.isEmpty ? Self.placeholder(bg: backgroundColor) : html
-            // baseURL enables KaTeX fonts / relative BundledWeb assets.
             webView.loadHTMLString(page, baseURL: resourceBaseURL)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            onPreviewError?(nil)
             MarkdownPreviewView.runMermaid(in: webView, resourceBaseURL: resourceBaseURL)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             NSLog("Markoder preview provisional failed: %@", error.localizedDescription)
-            webView.loadHTMLString(Self.placeholder(bg: backgroundColor), baseURL: nil)
+            onPreviewError?(error.localizedDescription)
+            webView.loadHTMLString(
+                Self.errorPage(message: error.localizedDescription, bg: backgroundColor),
+                baseURL: nil
+            )
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
             NSLog("Markoder preview failed: %@", error.localizedDescription)
+            onPreviewError?(error.localizedDescription)
+            webView.loadHTMLString(
+                Self.errorPage(message: error.localizedDescription, bg: backgroundColor),
+                baseURL: nil
+            )
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationAction: WKNavigationAction,
+            decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+        ) {
+            guard let url = navigationAction.request.url else {
+                decisionHandler(.allow)
+                return
+            }
+            // Keep in-webview loads (about:blank, data, file, relative). Open http(s) externally.
+            if navigationAction.navigationType == .linkActivated,
+               let scheme = url.scheme?.lowercased(),
+               scheme == "http" || scheme == "https" {
+                NSWorkspace.shared.open(url)
+                decisionHandler(.cancel)
+                return
+            }
+            decisionHandler(.allow)
         }
 
         private static func placeholder(bg: NSColor) -> String {
@@ -175,6 +215,28 @@ struct MarkdownPreviewView: NSViewRepresentable {
               .card{background:#FFFEFA;border-radius:16px;padding:1.5rem 1.75rem;box-shadow:0 12px 32px rgba(15,23,42,.1)}
             </style></head>
             <body><div class="msg"><div class="card">Your document preview will appear here.</div></div></body></html>
+            """
+        }
+
+        private static func errorPage(message: String, bg: NSColor) -> String {
+            let hex = bg.hexString ?? "#E7EEF2"
+            let safe = HTMLEscape.escape(message)
+            return """
+            <!DOCTYPE html>
+            <html><head><meta charset="utf-8" />
+            <style>
+              html,body{margin:0;background:\(hex);color:#0f172a;font:15px -apple-system,BlinkMacSystemFont,sans-serif}
+              .wrap{padding:2.5rem;max-width:40rem}
+              .card{background:#FFF7ED;border:1px solid #FDBA74;border-radius:14px;padding:1.25rem 1.5rem}
+              h1{font-size:1.1rem;margin:0 0 .5rem;color:#9A3412}
+              p{margin:.35rem 0;color:#7C2D12;line-height:1.45}
+              .tip{color:#57534E;font-size:.9rem}
+            </style></head>
+            <body><div class="wrap"><div class="card">
+              <h1>Preview could not load</h1>
+              <p>\(safe)</p>
+              <p class="tip">Try the Reload Preview button in the status bar. If Mermaid, math, or code highlighting is missing, reinstall the app so BundledWeb assets are present.</p>
+            </div></div></body></html>
             """
         }
     }

@@ -1,12 +1,14 @@
 # Project State — Markoder
 
-**Updated:** 2026-08-09
+**Updated:** 2026-08-10
 
 ## Status
 
-Launch restores last recent doc by default; A4 PDF uses 1" margins; AI cleanup prefs + Clean command shipped.
+Quality pass (1.0.1): document stats, preview reload/errors, export naming/feedback, unit tests, contributor docs.
 
-**App:** `/Applications/Markoder.app` and `dist/Markoder.app` — **1.0.2 (4)**
+**App:** `/Applications/Markoder.app` — target **1.0.1 (2)** after `./scripts/install-to-applications.sh`
+
+**Release:** GitHub `v1.0.0` still the public download until a notarized/ad-hoc `v1.0.1` is published.
 
 ## Open any .md
 
@@ -23,4 +25,9 @@ Launch restores last recent doc by default; A4 PDF uses 1" margins; AI cleanup p
 
 ```bash
 ./scripts/install-to-applications.sh
+xcodebuild -project Markoder.xcodeproj -scheme Markoder -destination 'platform=macOS' -derivedDataPath build/DerivedData test
 ```
+
+## Smoke
+
+See [`docs/SMOKE_TEST.md`](docs/SMOKE_TEST.md) with `Samples/welcome.md`.

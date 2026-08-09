@@ -25,8 +25,12 @@ struct ContentView: View {
     @State private var cleanRemoveHR = false
     @State private var cleanNormalizeDashes = false
     @State private var cleanStripEmoji = false
+    @State private var previewReloadToken = 0
+    @State private var previewErrorMessage: String?
+    @State private var documentStats = DocumentStats.compute(from: "")
 
     private var webBaseURL: URL? { WebResourceProvider.baseURL }
+    private var missingPreviewAssets: [String] { WebResourceProvider.missingCriticalAssets(in: webBaseURL) }
 
     private var documentDirectoryURL: URL? {
         fileURL?.deletingLastPathComponent()
@@ -37,7 +41,10 @@ struct ContentView: View {
             .frame(minWidth: 900, minHeight: 560)
             .toolbar { toolbarContent }
             .onAppear(perform: handleAppear)
-            .onChange(of: document.text) { _, _ in scheduleRender() }
+            .onChange(of: document.text) { _, newValue in
+                documentStats = DocumentStats.compute(from: newValue)
+                scheduleRender()
+            }
             .onChange(of: preferences.selectedThemeID) { _, _ in scheduleRender(immediate: true) }
             .onChange(of: preferences.previewRenderToken) { _, _ in scheduleRender(immediate: true) }
             .onChange(of: preferences.autosaveToken) { _, _ in startAutosaveIfNeeded() }
@@ -164,23 +171,37 @@ struct ContentView: View {
                 html: renderedHTML,
                 resourceBaseURL: webBaseURL,
                 backgroundColor: stage,
-                onWebViewReady: { previewWebView = $0 }
+                reloadToken: previewReloadToken,
+                onWebViewReady: { previewWebView = $0 },
+                onPreviewError: { previewErrorMessage = $0 }
             )
             .frame(minWidth: 280, minHeight: 240)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .id("doc-\(preferences.selectedThemeID)-\(preferences.previewRenderToken)-\(renderedHTML.count)")
 
             Divider()
-            HStack {
-                Text(renderedHTML.isEmpty ? "Preview idle" : "Document ready (\(bodyHTML.count) chars)")
+            HStack(spacing: 10) {
+                Text(statusBarText)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(theme.isDark ? Color.white.opacity(0.75) : Color.primary)
-                Spacer()
+                    .foregroundStyle(statusBarForeground(theme: theme))
+                    .lineLimit(1)
+                Spacer(minLength: 8)
                 if isRendering {
                     Text("Rendering…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                Button {
+                    previewErrorMessage = nil
+                    previewReloadToken += 1
+                    scheduleRender(immediate: true)
+                } label: {
+                    Label("Reload", systemImage: "arrow.clockwise")
+                        .labelStyle(.titleAndIcon)
+                        .font(.caption)
+                }
+                .buttonStyle(.borderless)
+                .help("Reload Preview")
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
@@ -191,6 +212,27 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: stage))
         .border(Color.secondary.opacity(0.2), width: 1)
+    }
+
+    private var statusBarText: String {
+        let stats = documentStats.statusLine
+        if let previewErrorMessage, !previewErrorMessage.isEmpty {
+            return "\(stats) · Preview error"
+        }
+        if !missingPreviewAssets.isEmpty {
+            return "\(stats) · Assets missing"
+        }
+        if renderedHTML.isEmpty {
+            return "\(stats) · Preview idle"
+        }
+        return "\(stats) · Ready"
+    }
+
+    private func statusBarForeground(theme: PreviewTheme) -> Color {
+        if previewErrorMessage != nil || !missingPreviewAssets.isEmpty {
+            return Color.orange
+        }
+        return theme.isDark ? Color.white.opacity(0.75) : Color.primary
     }
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
@@ -243,7 +285,7 @@ struct ContentView: View {
     }
 
     private var exportBaseName: String {
-        fileURL?.deletingPathExtension().lastPathComponent ?? "document"
+        ExportNaming.suggestedBaseName(markdown: document.text, fileURL: fileURL)
     }
 
     private func handleAppear() {
@@ -251,6 +293,7 @@ struct ContentView: View {
         preferences.layoutMode = .split
         layoutMode = .split
         showRawHTML = false
+        documentStats = DocumentStats.compute(from: document.text)
         renderNow()
         startAutosaveIfNeeded()
         if let fileURL {

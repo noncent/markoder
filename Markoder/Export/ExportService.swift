@@ -5,16 +5,26 @@ import UniformTypeIdentifiers
 
 @MainActor
 enum ExportService {
-    static func exportHTML(html: String, suggestedName: String = "document.html") {
+    @discardableResult
+    static func exportHTML(html: String, suggestedName: String = "document.html") -> Bool {
+        let missing = WebResourceProvider.missingCriticalAssets()
+        if let message = WebResourceProvider.missingAssetsMessage(for: missing) {
+            presentMessage(message, style: .critical, title: "Cannot Export HTML")
+            return false
+        }
+
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.html]
         panel.nameFieldStringValue = suggestedName
         panel.canCreateDirectories = true
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard panel.runModal() == .OK, let url = panel.url else { return false }
         do {
             try html.write(to: url, atomically: true, encoding: .utf8)
+            presentMessage("Saved HTML to\n\(url.path)", style: .informational, title: "Export Complete")
+            return true
         } catch {
             presentError(error)
+            return false
         }
     }
 
@@ -22,6 +32,7 @@ enum ExportService {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(html, forType: .html)
         NSPasteboard.general.setString(html, forType: .string)
+        presentMessage("Themed HTML is on the clipboard.", style: .informational, title: "Copied")
     }
 
     /// Multipage A4 PDF via print pagination (not a single cropped WKPDF rect / tall strip).
@@ -69,6 +80,7 @@ enum ExportService {
             return
         }
         operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+        presentMessage("Saved PDF to\n\(url.path)", style: .informational, title: "Export Complete")
     }
 
     private static func fallbackCreatePDF(from webView: WKWebView, to url: URL) {
@@ -76,7 +88,12 @@ enum ExportService {
         webView.createPDF(configuration: config) { result in
             switch result {
             case .success(let data):
-                do { try data.write(to: url) } catch { presentError(error) }
+                do {
+                    try data.write(to: url)
+                    presentMessage("Saved PDF to\n\(url.path)", style: .informational, title: "Export Complete")
+                } catch {
+                    presentError(error)
+                }
             case .failure(let error):
                 presentError(error)
             }
@@ -85,6 +102,15 @@ enum ExportService {
 
     private static func presentError(_ error: Error) {
         let alert = NSAlert(error: error)
+        alert.runModal()
+    }
+
+    private static func presentMessage(_ message: String, style: NSAlert.Style, title: String) {
+        let alert = NSAlert()
+        alert.alertStyle = style
+        alert.messageText = title
+        alert.informativeText = message
+        alert.addButton(withTitle: "OK")
         alert.runModal()
     }
 }

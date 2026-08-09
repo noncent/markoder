@@ -1,0 +1,54 @@
+# Markoder smoke-test checklist
+
+Use [`Samples/welcome.md`](../Samples/welcome.md) after installing or running from Xcode.
+
+## Launch
+
+- [ ] Open Markoder
+- [ ] File → Open… `Samples/welcome.md` (or `open -b com.markoder.app Samples/welcome.md`)
+- [ ] Split layout shows editor (left) and preview (right)
+
+## Preview
+
+- [ ] Title **Markoder Sample** renders with Studio styling
+- [ ] Front matter box shows `author` / `title`
+- [ ] Feature matrix table has themed header row
+- [ ] Swift code block is highlighted
+- [ ] Mermaid flowchart renders
+- [ ] Inline `$E = mc^2$` and block math render
+- [ ] Status bar shows words · chars · reading time · **Ready**
+- [ ] **Reload** refreshes the preview without crashing
+
+## Themes
+
+- [ ] Switch toolbar theme to Studio Ink (dark preview)
+- [ ] Switch to Studio Warm (parchment / amber accents)
+- [ ] Switch back to Studio Boardroom
+
+## Editing
+
+- [ ] Type in the editor; preview updates after a short debounce
+- [ ] Edit → Find… finds text
+- [ ] Edit → Clean AI Markdown… opens sheet and can apply
+
+## Export
+
+- [ ] Export → Export HTML… suggests a name from front-matter title when present
+- [ ] Saved HTML opens in a browser with theme + Mermaid/math when possible
+- [ ] Export → Copy HTML places HTML on the clipboard (confirmation alert)
+- [ ] Export → Export PDF (A4)… saves a multipage PDF
+
+## Settings
+
+- [ ] Markoder → Settings… tabs load (General, Editor, Preview, Themes, Export, About)
+- [ ] Toggle Autosave or a Preview slider; reopen Settings and confirm persistence
+- [ ] About shows Nono (Noncent) and https://noncent.github.io/
+
+## Help
+
+- [ ] Markoder → About Markoder opens the About panel
+- [ ] Help → Markoder Help / Keyboard Shortcuts open
+
+## Gatekeeper (downloaded builds)
+
+- [ ] If macOS blocks the app: right-click → Open, or `xattr -cr /Applications/Markoder.app`
