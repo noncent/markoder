@@ -1,0 +1,502 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0E2A8B0824B82D56A70B6BF0 /* MarkdownHTMLRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8C9CC2F846E0D2E05EFA7C /* MarkdownHTMLRenderer.swift */; };
+		178E74C3E01AA562538B4CF9 /* NativeHTMLPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7D54B30F735755491BA80D /* NativeHTMLPreview.swift */; };
+		1A7F20912AFE4C5C5392B77E /* PreviewHTMLBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E870891E613E0349C994E1 /* PreviewHTMLBuilder.swift */; };
+		264A89492FEAFE235E2EAD04 /* MarkdownDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB44E7FF4047686E97CADD0E /* MarkdownDocument.swift */; };
+		28283E294364DDB142057EC4 /* MarkoderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 114C097D1BBCA9CF78855BF8 /* MarkoderApp.swift */; };
+		398D7BC28E3586FE7CACF449 /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C43286A8C5E8694E051A9A /* ExportService.swift */; };
+		3BF9929B4D0E1376B4816807 /* RecentFilesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BDFF6F193A3CEAAD3923B8F /* RecentFilesStore.swift */; };
+		40A517419597566A3550B64A /* AppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05309BF8805C0C69B806B983 /* AppPreferences.swift */; };
+		4760FBA77EC09289576B334B /* MarkdownPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D1CE460188B20F2F4053839 /* MarkdownPipeline.swift */; };
+		496E0E6BF89B9EFA665AC2A7 /* MarkdownPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA2D9EBA383AAC49188B22AD /* MarkdownPreviewView.swift */; };
+		5758AB8C9A143E0D84828F32 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBE9B073C5320A830D0BAC71 /* ContentView.swift */; };
+		6CABF2785AFFF60768CEFB3C /* MarkdownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEFC0B112A251BE3F76FF26 /* MarkdownTextView.swift */; };
+		7931E4F4580D8061307959CC /* AIMarkdownCleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10D8A193813CC0F96B995EA /* AIMarkdownCleanup.swift */; };
+		82B571D078CD7C500AD33461 /* NSColor+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = E743B88EED355DEBD74B969F /* NSColor+Hex.swift */; };
+		B22B5FF728A129C5AEDA35D7 /* BundledWeb in Resources */ = {isa = PBXBuildFile; fileRef = C5733FFAC4B6EF5E8781E5A8 /* BundledWeb */; };
+		B761209E9A24317A45EC7461 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = BB7B9B596056C1A05B865B6F /* Markdown */; };
+		C425969058C15A3EFDFE1542 /* WebResourceProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2016EF8FF70BA1C22D9B8051 /* WebResourceProvider.swift */; };
+		C6BE7D55414473760C8DFFC9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8E6CBFED6E9F7848F19BB1BB /* Assets.xcassets */; };
+		D27490BF2B6A36C347B7609C /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEE70993F0BE88EFD6CE258D /* SettingsView.swift */; };
+		DA3D6ED4A1D86CB2A8406174 /* PreviewTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DDD60302474064441CD488E /* PreviewTheme.swift */; };
+		FC8689CD6DC19E1BC8756E37 /* MarkdownTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A035C4D6ACBA9D99CF29815 /* MarkdownTransform.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		05309BF8805C0C69B806B983 /* AppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPreferences.swift; sourceTree = "<group>"; };
+		0CEFC0B112A251BE3F76FF26 /* MarkdownTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTextView.swift; sourceTree = "<group>"; };
+		114C097D1BBCA9CF78855BF8 /* MarkoderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkoderApp.swift; sourceTree = "<group>"; };
+		1A035C4D6ACBA9D99CF29815 /* MarkdownTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownTransform.swift; sourceTree = "<group>"; };
+		2016EF8FF70BA1C22D9B8051 /* WebResourceProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebResourceProvider.swift; sourceTree = "<group>"; };
+		5E7D54B30F735755491BA80D /* NativeHTMLPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeHTMLPreview.swift; sourceTree = "<group>"; };
+		62C43286A8C5E8694E051A9A /* ExportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportService.swift; sourceTree = "<group>"; };
+		67BADDEB2FB11DE64653B7FB /* Markoder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Markoder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6BDFF6F193A3CEAAD3923B8F /* RecentFilesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentFilesStore.swift; sourceTree = "<group>"; };
+		6D1CE460188B20F2F4053839 /* MarkdownPipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPipeline.swift; sourceTree = "<group>"; };
+		7DDD60302474064441CD488E /* PreviewTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewTheme.swift; sourceTree = "<group>"; };
+		8E6CBFED6E9F7848F19BB1BB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BEE70993F0BE88EFD6CE258D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C5733FFAC4B6EF5E8781E5A8 /* BundledWeb */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BundledWeb; sourceTree = SOURCE_ROOT; };
+		C7E870891E613E0349C994E1 /* PreviewHTMLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewHTMLBuilder.swift; sourceTree = "<group>"; };
+		CF8C9CC2F846E0D2E05EFA7C /* MarkdownHTMLRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownHTMLRenderer.swift; sourceTree = "<group>"; };
+		DBE9B073C5320A830D0BAC71 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		E10D8A193813CC0F96B995EA /* AIMarkdownCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIMarkdownCleanup.swift; sourceTree = "<group>"; };
+		E743B88EED355DEBD74B969F /* NSColor+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSColor+Hex.swift"; sourceTree = "<group>"; };
+		EA2D9EBA383AAC49188B22AD /* MarkdownPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownPreviewView.swift; sourceTree = "<group>"; };
+		EB44E7FF4047686E97CADD0E /* MarkdownDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownDocument.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8183864A45053D9BAE154E35 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B761209E9A24317A45EC7461 /* Markdown in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0BDDBF49AD8C0AAB04092B61 /* Markoder */ = {
+			isa = PBXGroup;
+			children = (
+				8E6CBFED6E9F7848F19BB1BB /* Assets.xcassets */,
+				DB355EDA66F03E166AE7C49C /* App */,
+				A9957733508CA8F1317C0779 /* Document */,
+				8C4B08A97A37E2C4E371B1B5 /* Editor */,
+				EDB5BBD20E7346C060DBDC26 /* Export */,
+				EF52B5BA435AF178AA5DCC57 /* Preview */,
+				367E4621E8E248E56C6644F0 /* Rendering */,
+				8BF25646AC7C5653E52B8E3C /* Settings */,
+				31FD566DD32512C4ABA6777A /* Supporting */,
+				451765D85E231A6D82B14040 /* Themes */,
+			);
+			path = Markoder;
+			sourceTree = "<group>";
+		};
+		0EE41109B5C1E5E39FB0A6D6 = {
+			isa = PBXGroup;
+			children = (
+				C5733FFAC4B6EF5E8781E5A8 /* BundledWeb */,
+				0BDDBF49AD8C0AAB04092B61 /* Markoder */,
+				AE2F1D964638FB50AC65433C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		31FD566DD32512C4ABA6777A /* Supporting */ = {
+			isa = PBXGroup;
+			children = (
+				05309BF8805C0C69B806B983 /* AppPreferences.swift */,
+				5E7D54B30F735755491BA80D /* NativeHTMLPreview.swift */,
+				E743B88EED355DEBD74B969F /* NSColor+Hex.swift */,
+				6BDFF6F193A3CEAAD3923B8F /* RecentFilesStore.swift */,
+				2016EF8FF70BA1C22D9B8051 /* WebResourceProvider.swift */,
+			);
+			path = Supporting;
+			sourceTree = "<group>";
+		};
+		367E4621E8E248E56C6644F0 /* Rendering */ = {
+			isa = PBXGroup;
+			children = (
+				E10D8A193813CC0F96B995EA /* AIMarkdownCleanup.swift */,
+				CF8C9CC2F846E0D2E05EFA7C /* MarkdownHTMLRenderer.swift */,
+				6D1CE460188B20F2F4053839 /* MarkdownPipeline.swift */,
+				1A035C4D6ACBA9D99CF29815 /* MarkdownTransform.swift */,
+				C7E870891E613E0349C994E1 /* PreviewHTMLBuilder.swift */,
+			);
+			path = Rendering;
+			sourceTree = "<group>";
+		};
+		451765D85E231A6D82B14040 /* Themes */ = {
+			isa = PBXGroup;
+			children = (
+				7DDD60302474064441CD488E /* PreviewTheme.swift */,
+			);
+			path = Themes;
+			sourceTree = "<group>";
+		};
+		8BF25646AC7C5653E52B8E3C /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				BEE70993F0BE88EFD6CE258D /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		8C4B08A97A37E2C4E371B1B5 /* Editor */ = {
+			isa = PBXGroup;
+			children = (
+				0CEFC0B112A251BE3F76FF26 /* MarkdownTextView.swift */,
+			);
+			path = Editor;
+			sourceTree = "<group>";
+		};
+		A9957733508CA8F1317C0779 /* Document */ = {
+			isa = PBXGroup;
+			children = (
+				EB44E7FF4047686E97CADD0E /* MarkdownDocument.swift */,
+			);
+			path = Document;
+			sourceTree = "<group>";
+		};
+		AE2F1D964638FB50AC65433C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				67BADDEB2FB11DE64653B7FB /* Markoder.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DB355EDA66F03E166AE7C49C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				DBE9B073C5320A830D0BAC71 /* ContentView.swift */,
+				114C097D1BBCA9CF78855BF8 /* MarkoderApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EDB5BBD20E7346C060DBDC26 /* Export */ = {
+			isa = PBXGroup;
+			children = (
+				62C43286A8C5E8694E051A9A /* ExportService.swift */,
+			);
+			path = Export;
+			sourceTree = "<group>";
+		};
+		EF52B5BA435AF178AA5DCC57 /* Preview */ = {
+			isa = PBXGroup;
+			children = (
+				EA2D9EBA383AAC49188B22AD /* MarkdownPreviewView.swift */,
+			);
+			path = Preview;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CFE7636DCCA4F639A6D1B2D9 /* Markoder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1A7E942CBEA5C0367CC29A76 /* Build configuration list for PBXNativeTarget "Markoder" */;
+			buildPhases = (
+				9F5B8E21C6A30CCA5A8A2EEE /* Sources */,
+				C294ECEDA47E703D3CD0930B /* Resources */,
+				8183864A45053D9BAE154E35 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Markoder;
+			packageProductDependencies = (
+				BB7B9B596056C1A05B865B6F /* Markdown */,
+			);
+			productName = Markoder;
+			productReference = 67BADDEB2FB11DE64653B7FB /* Markoder.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DCB8DA5DEB8AEE1A786EC6A0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					CFE7636DCCA4F639A6D1B2D9 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 1C3D58C73301E308196160D3 /* Build configuration list for PBXProject "Markoder" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0EE41109B5C1E5E39FB0A6D6;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				42342A74B2BA65E37E7437C9 /* XCRemoteSwiftPackageReference "swift-markdown" */,
+			);
+			productRefGroup = AE2F1D964638FB50AC65433C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CFE7636DCCA4F639A6D1B2D9 /* Markoder */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C294ECEDA47E703D3CD0930B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C6BE7D55414473760C8DFFC9 /* Assets.xcassets in Resources */,
+				B22B5FF728A129C5AEDA35D7 /* BundledWeb in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9F5B8E21C6A30CCA5A8A2EEE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7931E4F4580D8061307959CC /* AIMarkdownCleanup.swift in Sources */,
+				40A517419597566A3550B64A /* AppPreferences.swift in Sources */,
+				5758AB8C9A143E0D84828F32 /* ContentView.swift in Sources */,
+				398D7BC28E3586FE7CACF449 /* ExportService.swift in Sources */,
+				264A89492FEAFE235E2EAD04 /* MarkdownDocument.swift in Sources */,
+				0E2A8B0824B82D56A70B6BF0 /* MarkdownHTMLRenderer.swift in Sources */,
+				4760FBA77EC09289576B334B /* MarkdownPipeline.swift in Sources */,
+				496E0E6BF89B9EFA665AC2A7 /* MarkdownPreviewView.swift in Sources */,
+				6CABF2785AFFF60768CEFB3C /* MarkdownTextView.swift in Sources */,
+				FC8689CD6DC19E1BC8756E37 /* MarkdownTransform.swift in Sources */,
+				28283E294364DDB142057EC4 /* MarkoderApp.swift in Sources */,
+				82B571D078CD7C500AD33461 /* NSColor+Hex.swift in Sources */,
+				178E74C3E01AA562538B4CF9 /* NativeHTMLPreview.swift in Sources */,
+				1A7F20912AFE4C5C5392B77E /* PreviewHTMLBuilder.swift in Sources */,
+				DA3D6ED4A1D86CB2A8406174 /* PreviewTheme.swift in Sources */,
+				3BF9929B4D0E1376B4816807 /* RecentFilesStore.swift in Sources */,
+				D27490BF2B6A36C347B7609C /* SettingsView.swift in Sources */,
+				C425969058C15A3EFDFE1542 /* WebResourceProvider.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		1C159D75590A58AB0A9247DE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		603F52793F2AF37545140E87 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_ENTITLEMENTS = Markoder/Markoder.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Markoder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.2;
+				OTHER_CODE_SIGN_FLAGS = "--identifier=com.markoder.app";
+				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app;
+				PRODUCT_NAME = Markoder;
+				REGISTER_APP_WITH_LAUNCHSERVICES = NO;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		ABA4C059078BD1BDC488406F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		C3B5C6475EF67026EBF3B546 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGN_ENTITLEMENTS = Markoder/Markoder.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Markoder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.2;
+				OTHER_CODE_SIGN_FLAGS = "--identifier=com.markoder.app";
+				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app;
+				PRODUCT_NAME = Markoder;
+				REGISTER_APP_WITH_LAUNCHSERVICES = NO;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1A7E942CBEA5C0367CC29A76 /* Build configuration list for PBXNativeTarget "Markoder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				603F52793F2AF37545140E87 /* Debug */,
+				C3B5C6475EF67026EBF3B546 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1C3D58C73301E308196160D3 /* Build configuration list for PBXProject "Markoder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C159D75590A58AB0A9247DE /* Debug */,
+				ABA4C059078BD1BDC488406F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		42342A74B2BA65E37E7437C9 /* XCRemoteSwiftPackageReference "swift-markdown" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/apple/swift-markdown.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.5.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BB7B9B596056C1A05B865B6F /* Markdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42342A74B2BA65E37E7437C9 /* XCRemoteSwiftPackageReference "swift-markdown" */;
+			productName = Markdown;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = DCB8DA5DEB8AEE1A786EC6A0 /* Project object */;
+}

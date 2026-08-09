@@ -1,0 +1,16 @@
+.DS_Store
+build/
+dist/
+DerivedData/
+*.app
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+.swiftpm/
+.idea/
+*.log
+Markoder.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved

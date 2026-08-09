@@ -1,0 +1,187 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import AppKit
+
+@main
+struct MarkoderApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @StateObject private var appPreferences = AppPreferences.shared
+    @StateObject private var recentFilesStore = RecentFilesStore.shared
+
+    var body: some Scene {
+        DocumentGroup(newDocument: MarkdownDocument()) { file in
+            ContentView(document: file.$document, fileURL: file.fileURL)
+                .environmentObject(appPreferences)
+                .environmentObject(recentFilesStore)
+                .onAppear {
+                    if let url = file.fileURL {
+                        recentFilesStore.add(url: url)
+                    }
+                }
+        }
+        .commands {
+            MarkoderCommands()
+        }
+
+        Settings {
+            SettingsView()
+                .environmentObject(appPreferences)
+                .environmentObject(recentFilesStore)
+                .frame(minWidth: 520, minHeight: 420)
+        }
+    }
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var didAttemptRestore = false
+    private var launchedWithDocumentURLs = false
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if !urls.isEmpty {
+            launchedWithDocumentURLs = true
+        }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        MarkdownTransformPipeline.ensureDefaultTransforms()
+        // Wait for DocumentGroup's initial untitled window, then restore MRU if needed.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.restoreLastDocumentIfNeeded()
+        }
+    }
+
+    private func restoreLastDocumentIfNeeded() {
+        guard !didAttemptRestore else { return }
+        didAttemptRestore = true
+
+        guard AppPreferences.shared.reopenLastDocument else { return }
+        guard !launchedWithDocumentURLs else { return }
+
+        let controller = NSDocumentController.shared
+        // Finder / Open With already produced a file-backed document.
+        if controller.documents.contains(where: { $0.fileURL != nil }) {
+            return
+        }
+
+        guard let recent = RecentFilesStore.shared.mostRecent else { return }
+
+        RecentFilesStore.shared.openViaDocumentController(recent) { success in
+            guard success else { return }
+            DispatchQueue.main.async {
+                for doc in NSDocumentController.shared.documents where doc.fileURL == nil {
+                    doc.close()
+                }
+            }
+        }
+    }
+}
+
+enum LayoutMode: String, CaseIterable, Identifiable {
+    case editorOnly = "Editor"
+    case split = "Split"
+    case previewOnly = "Preview"
+    case htmlSource = "HTML Source"
+
+    var id: String { rawValue }
+
+    var systemImage: String {
+        switch self {
+        case .editorOnly: return "square.and.pencil"
+        case .split: return "rectangle.split.2x1"
+        case .previewOnly: return "eye"
+        case .htmlSource: return "chevron.left.forwardslash.chevron.right"
+        }
+    }
+}
+
+struct MarkoderCommands: Commands {
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("New Document") {
+                NSDocumentController.shared.newDocument(nil)
+            }
+            .keyboardShortcut("n", modifiers: .command)
+
+            Button("Open…") {
+                MarkoderFileOpen.presentOpenPanel()
+            }
+            .keyboardShortcut("o", modifiers: .command)
+        }
+
+        CommandGroup(after: .textEditing) {
+            Button("Find…") {
+                NotificationCenter.default.post(name: .markoderShowFind, object: nil)
+            }
+            .keyboardShortcut("f", modifiers: .command)
+
+            Button("Clean AI Markdown…") {
+                NotificationCenter.default.post(name: .markoderShowCleanAI, object: nil)
+            }
+            .keyboardShortcut("k", modifiers: [.command, .shift])
+        }
+
+        CommandMenu("View") {
+            ForEach(LayoutMode.allCases) { mode in
+                Button(mode.rawValue) {
+                    NotificationCenter.default.post(
+                        name: .markoderSetLayoutMode,
+                        object: nil,
+                        userInfo: ["mode": mode.rawValue]
+                    )
+                }
+            }
+        }
+
+        CommandMenu("Export") {
+            Button("Export PDF (A4)…") {
+                NotificationCenter.default.post(name: .markoderExportPDF, object: nil)
+            }
+            .keyboardShortcut("e", modifiers: [.command, .shift])
+
+            Button("Export HTML…") {
+                NotificationCenter.default.post(name: .markoderExportHTML, object: nil)
+            }
+
+            Button("Copy HTML") {
+                NotificationCenter.default.post(name: .markoderCopyHTML, object: nil)
+            }
+        }
+    }
+}
+
+/// Reliable File → Open for DocumentGroup (user-picked files via NSOpenPanel).
+enum MarkoderFileOpen {
+    @MainActor
+    static func presentOpenPanel() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = true
+        panel.canCreateDirectories = false
+        panel.title = "Open Markdown"
+        panel.prompt = "Open"
+        panel.allowedContentTypes = [.markdown, .plainText, .text]
+        panel.allowsOtherFileTypes = true
+        panel.begin { response in
+            guard response == .OK else { return }
+            let controller = NSDocumentController.shared
+            for url in panel.urls {
+                controller.openDocument(withContentsOf: url, display: true) { _, _, error in
+                    if let error {
+                        NSApp.presentError(error)
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension Notification.Name {
+    static let markoderSetLayoutMode = Notification.Name("markoder.setLayoutMode")
+    static let markoderExportPDF = Notification.Name("markoder.exportPDF")
+    static let markoderExportHTML = Notification.Name("markoder.exportHTML")
+    static let markoderCopyHTML = Notification.Name("markoder.copyHTML")
+    static let markoderShowFind = Notification.Name("markoder.showFind")
+    static let markoderShowCleanAI = Notification.Name("markoder.showCleanAI")
+}
