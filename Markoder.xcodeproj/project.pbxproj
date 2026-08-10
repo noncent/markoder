@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0E2A8B0824B82D56A70B6BF0 /* MarkdownHTMLRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF8C9CC2F846E0D2E05EFA7C /* MarkdownHTMLRenderer.swift */; };
 		13EE1AD799F0816803E83570 /* CommandPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC1B97142479EB42EEF9A80 /* CommandPalette.swift */; };
+		1408FD0D5B8B79045279FE09 /* MarkdownFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF9122B27036AA7A9B4457B /* MarkdownFormatting.swift */; };
 		178E74C3E01AA562538B4CF9 /* NativeHTMLPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7D54B30F735755491BA80D /* NativeHTMLPreview.swift */; };
 		1A7F20912AFE4C5C5392B77E /* PreviewHTMLBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E870891E613E0349C994E1 /* PreviewHTMLBuilder.swift */; };
 		264A89492FEAFE235E2EAD04 /* MarkdownDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB44E7FF4047686E97CADD0E /* MarkdownDocument.swift */; };
@@ -69,6 +70,7 @@
 		950751A3BD6010C13B7B37D7 /* SlashSnippets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlashSnippets.swift; sourceTree = "<group>"; };
 		BC1A9D514A93F749B58431EB /* MarkoderCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkoderCoreTests.swift; sourceTree = "<group>"; };
 		BEE70993F0BE88EFD6CE258D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		BFF9122B27036AA7A9B4457B /* MarkdownFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownFormatting.swift; sourceTree = "<group>"; };
 		C4CF0318D69EF7CF7E45C03A /* MarkoderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarkoderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C5733FFAC4B6EF5E8781E5A8 /* BundledWeb */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BundledWeb; sourceTree = SOURCE_ROOT; };
 		C7E870891E613E0349C994E1 /* PreviewHTMLBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewHTMLBuilder.swift; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 		8C4B08A97A37E2C4E371B1B5 /* Editor */ = {
 			isa = PBXGroup;
 			children = (
+				BFF9122B27036AA7A9B4457B /* MarkdownFormatting.swift */,
 				0CEFC0B112A251BE3F76FF26 /* MarkdownTextView.swift */,
 				950751A3BD6010C13B7B37D7 /* SlashSnippets.swift */,
 			);
@@ -360,6 +363,7 @@
 				398D7BC28E3586FE7CACF449 /* ExportService.swift in Sources */,
 				D444FD88168AFA76F631FB25 /* LinkValidator.swift in Sources */,
 				264A89492FEAFE235E2EAD04 /* MarkdownDocument.swift in Sources */,
+				1408FD0D5B8B79045279FE09 /* MarkdownFormatting.swift in Sources */,
 				0E2A8B0824B82D56A70B6BF0 /* MarkdownHTMLRenderer.swift in Sources */,
 				4760FBA77EC09289576B334B /* MarkdownPipeline.swift in Sources */,
 				496E0E6BF89B9EFA665AC2A7 /* MarkdownPreviewView.swift in Sources */,
@@ -484,7 +488,7 @@
 				CODE_SIGN_ENTITLEMENTS = Markoder/Markoder.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markoder/Info.plist;
@@ -492,7 +496,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				OTHER_CODE_SIGN_FLAGS = "--identifier=com.markoder.app";
 				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app;
 				PRODUCT_NAME = Markoder;
@@ -569,7 +573,7 @@
 				CODE_SIGN_ENTITLEMENTS = Markoder/Markoder.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_TESTABILITY = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Markoder/Info.plist;
@@ -577,7 +581,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.2.0;
 				OTHER_CODE_SIGN_FLAGS = "--identifier=com.markoder.app";
 				PRODUCT_BUNDLE_IDENTIFIER = com.markoder.app;
 				PRODUCT_NAME = Markoder;

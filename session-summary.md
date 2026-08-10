@@ -2,18 +2,15 @@
 
 **Date:** 2026-08-10
 
-## Done — Phase 1 no-AI features (1.1.0)
+## Done — Phase 2 editor power (1.2.0)
 
-- Document outline sidebar + jump
-- Best-effort scroll sync (toggle)
-- Command palette (⇧⌘P)
-- Slash quick-insert snippets
-- Spell checking preference
-- Link validator (empty / broken relative)
-- Richer DocumentStats (paragraphs, sentences, page estimate)
-- Session prefs: outline, scroll sync, layout restore on appear
+- Format menu + toolbar: bold, italic, code, link, lists
+- Smart paste (URL → Markdown link / angle URL)
+- Fuzzy go-to-heading in command palette
+- Heading section fold / unfold all
+- Export: A4/Letter, margins, optional TOC
+- Tests + docs; release packaging
 
-## Prior
+## Prior — Phase 1 no-AI (1.1.0)
 
-- 1.0.1 quality pass (stats bar, export feedback, tests)
-- Studio preview, About/Help, Fair Use license, v1.0.0 release packaging
+- Outline, scroll sync, palette, slash, spell check, link validator, richer stats

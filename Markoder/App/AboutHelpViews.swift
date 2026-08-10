@@ -113,7 +113,7 @@ struct HelpMarkoderView: View {
                     points: [
                         "Open or create a .md file, then edit in Split view.",
                         "Switch Studio themes from the toolbar (Boardroom, Paper, Ink, Warm, Deck…).",
-                        "Export PDF (A4, 1″ margins) or themed HTML from File → Export / Export menu.",
+                        "Export PDF (paper size & margins in Settings) or themed HTML from File → Export / Export menu.",
                         "Use Edit → Clean AI Markdown… to tidy AI-generated dashes, HRs, and emoji."
                     ]
                 )
@@ -214,7 +214,10 @@ struct ShortcutsHelpView: View {
         ("⇧⌘O", "Toggle outline"),
         ("⇧⌘R", "Reload preview"),
         ("⇧⌘K", "Clean Markdown…"),
-        ("⇧⌘E", "Export PDF (A4)…"),
+        ("⇧⌘E", "Export PDF…"),
+        ("⌘B / ⌘I", "Bold / Italic"),
+        ("⇧⌘L", "Insert link"),
+        ("⌥⌘[ / ]", "Fold section / Unfold all"),
         ("⌘,", "Settings…"),
         ("/", "Slash insert (line start)"),
         ("View menu", "Editor · Split · Preview · HTML Source")

@@ -1,4 +1,5 @@
 import XCTest
+import AppKit
 @testable import Markoder
 
 final class FrontMatterParserTests: XCTestCase {
@@ -174,3 +175,56 @@ final class LinkValidatorTests: XCTestCase {
         XCTAssertTrue(problems.isEmpty)
     }
 }
+
+final class MarkdownFormattingTests: XCTestCase {
+    func testSmartPasteURLWithSelection() {
+        let pb = NSPasteboard.withUniqueName()
+        defer { pb.releaseGlobally() }
+        pb.clearContents()
+        pb.setString("https://example.com/x", forType: .string)
+        let result = MarkdownFormatting.smartPasteString(from: pb, selectedText: "docs")
+        XCTAssertEqual(result, "[docs](https://example.com/x)")
+    }
+
+    func testSmartPasteBareURL() {
+        let pb = NSPasteboard.withUniqueName()
+        defer { pb.releaseGlobally() }
+        pb.clearContents()
+        pb.setString("https://example.com", forType: .string)
+        let result = MarkdownFormatting.smartPasteString(from: pb, selectedText: "")
+        XCTAssertEqual(result, "<https://example.com>")
+    }
+
+    func testFoldableBodyRange() {
+        let md = """
+        # Title
+
+        Intro
+
+        ## Section
+
+        Body
+
+        ## Next
+
+        More
+        """
+        let headings = DocumentOutline.headings(in: md)
+        let section = headings.first { $0.title == "Section" }!
+        let range = MarkdownFormatting.foldableBodyRange(in: md, containingUTF16Offset: section.utf16Offset)
+        XCTAssertNotNil(range)
+        let folded = (md as NSString).substring(with: range!)
+        XCTAssertTrue(folded.contains("Body"))
+        XCTAssertFalse(folded.contains("## Next"))
+    }
+
+    func testExportTOCContainsHeadings() {
+        let md = "# One\n\n## Two\n"
+        let html = ExportTOC.html(from: md)
+        XCTAssertTrue(html.contains("Contents"))
+        XCTAssertTrue(html.contains("One"))
+        XCTAssertTrue(html.contains("Two"))
+    }
+}
+
+

@@ -4,7 +4,7 @@
 
 ## Status
 
-Phase 1 (no AI) on **1.1.0 (3)**: outline, scroll sync, command palette, slash insert, spell check, link validator, richer stats, session prefs.
+Phase 2 editor power on **1.2.0 (4)**: formatting shortcuts, smart paste, fuzzy heading jump, heading fold, export paper/margins/TOC.
 
 **App:** `/Applications/Markoder.app` after `./scripts/install-to-applications.sh`
 
@@ -16,6 +16,7 @@ Phase 1 (no AI) on **1.1.0 (3)**: outline, scroll sync, command palette, slash i
 ## Key shortcuts
 
 - ⇧⌘P Command palette · ⇧⌘O Outline · ⇧⌘R Reload · `/` slash insert
+- ⌘B / ⌘I bold/italic · ⇧⌘L link · ⌥⌘[ fold · ⌥⌘] unfold
 
 ## Rebuild
 

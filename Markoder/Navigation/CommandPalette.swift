@@ -25,7 +25,7 @@ enum MarkoderCommandCatalog {
             .init(id: "outline", title: "Toggle Outline", subtitle: "Show or hide document outline", systemImage: "list.bullet.indent", keywords: ["sidebar", "headings"], actionID: "toggleOutline"),
             .init(id: "find", title: "Find…", subtitle: "Search in document", systemImage: "magnifyingglass", keywords: ["search"], actionID: "find"),
             .init(id: "reload", title: "Reload Preview", subtitle: "Force refresh WKWebView", systemImage: "arrow.clockwise", keywords: ["refresh"], actionID: "reload"),
-            .init(id: "export-pdf", title: "Export PDF (A4)…", subtitle: "Print-quality PDF", systemImage: "doc.richtext", keywords: ["pdf"], actionID: "exportPDF"),
+            .init(id: "export-pdf", title: "Export PDF…", subtitle: "Print-quality PDF (paper size from Settings)", systemImage: "doc.richtext", keywords: ["pdf"], actionID: "exportPDF"),
             .init(id: "export-html", title: "Export HTML…", subtitle: "Self-contained themed HTML", systemImage: "chevron.left.forwardslash.chevron.right", keywords: ["html"], actionID: "exportHTML"),
             .init(id: "copy-html", title: "Copy HTML", subtitle: "Clipboard", systemImage: "doc.on.clipboard", keywords: ["copy"], actionID: "copyHTML"),
             .init(id: "validate-links", title: "Validate Links…", subtitle: "Find empty or broken relative links", systemImage: "link.badge.plus", keywords: ["links", "check"], actionID: "validateLinks"),

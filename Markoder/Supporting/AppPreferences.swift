@@ -123,6 +123,19 @@ final class AppPreferences: ObservableObject {
         didSet { defaults.set(scrollSyncEnabled, forKey: Keys.scrollSyncEnabled) }
     }
 
+    @Published var exportPaperSize: PDFPaperSize = .a4 {
+        didSet { defaults.set(exportPaperSize.rawValue, forKey: Keys.exportPaperSize) }
+    }
+
+    /// Margin on each edge, in inches.
+    @Published var exportMarginInches: Double = 1.0 {
+        didSet { defaults.set(exportMarginInches, forKey: Keys.exportMarginInches) }
+    }
+
+    @Published var exportIncludeTOC: Bool = false {
+        didSet { defaults.set(exportIncludeTOC, forKey: Keys.exportIncludeTOC) }
+    }
+
     /// Editable custom theme (component colors). Saved via `saveCustomTheme()`.
     @Published var customThemeDraft: CustomThemeTokens = .monoDefaults
 
@@ -163,6 +176,9 @@ final class AppPreferences: ObservableObject {
         static let spellCheckingEnabled = "spellCheckingEnabled"
         static let showOutline = "showOutline"
         static let scrollSyncEnabled = "scrollSyncEnabled"
+        static let exportPaperSize = "exportPaperSize"
+        static let exportMarginInches = "exportMarginInches"
+        static let exportIncludeTOC = "exportIncludeTOC"
     }
 
     private init() {
@@ -219,6 +235,14 @@ final class AppPreferences: ObservableObject {
         spellCheckingEnabled = defaults.object(forKey: Keys.spellCheckingEnabled) as? Bool ?? true
         showOutline = defaults.object(forKey: Keys.showOutline) as? Bool ?? true
         scrollSyncEnabled = defaults.object(forKey: Keys.scrollSyncEnabled) as? Bool ?? true
+        if let paper = defaults.string(forKey: Keys.exportPaperSize),
+           let size = PDFPaperSize(rawValue: paper) {
+            exportPaperSize = size
+        } else {
+            exportPaperSize = .a4
+        }
+        exportMarginInches = defaults.object(forKey: Keys.exportMarginInches) as? Double ?? 1.0
+        exportIncludeTOC = defaults.object(forKey: Keys.exportIncludeTOC) as? Bool ?? false
     }
 
     var cleanupOptions: AIMarkdownCleanup.Options {

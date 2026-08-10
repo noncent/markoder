@@ -166,6 +166,81 @@ struct MarkoderCommands: Commands {
             .keyboardShortcut("r", modifiers: [.command, .shift])
         }
 
+        CommandMenu("Format") {
+            Button("Bold") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.bold.rawValue]
+                )
+            }
+            .keyboardShortcut("b", modifiers: .command)
+
+            Button("Italic") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.italic.rawValue]
+                )
+            }
+            .keyboardShortcut("i", modifiers: .command)
+
+            Button("Inline Code") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.code.rawValue]
+                )
+            }
+
+            Button("Link…") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.link.rawValue]
+                )
+            }
+            .keyboardShortcut("l", modifiers: [.command, .shift])
+
+            Divider()
+
+            Button("Bullet List") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.bulletList.rawValue]
+                )
+            }
+
+            Button("Numbered List") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.numberedList.rawValue]
+                )
+            }
+
+            Divider()
+
+            Button("Fold Section") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.foldSection.rawValue]
+                )
+            }
+            .keyboardShortcut("[", modifiers: [.command, .option])
+
+            Button("Unfold All") {
+                NotificationCenter.default.post(
+                    name: .markoderFormatAction,
+                    object: nil,
+                    userInfo: ["action": MarkdownFormatAction.unfoldAll.rawValue]
+                )
+            }
+            .keyboardShortcut("]", modifiers: [.command, .option])
+        }
+
         CommandMenu("View") {
             ForEach(LayoutMode.allCases) { mode in
                 Button(mode.rawValue) {
@@ -179,7 +254,7 @@ struct MarkoderCommands: Commands {
         }
 
         CommandMenu("Export") {
-            Button("Export PDF (A4)…") {
+            Button("Export PDF…") {
                 NotificationCenter.default.post(name: .markoderExportPDF, object: nil)
             }
             .keyboardShortcut("e", modifiers: [.command, .shift])
@@ -264,4 +339,5 @@ extension Notification.Name {
     static let markoderToggleOutline = Notification.Name("markoder.toggleOutline")
     static let markoderValidateLinks = Notification.Name("markoder.validateLinks")
     static let markoderReloadPreview = Notification.Name("markoder.reloadPreview")
+    static let markoderFormatAction = Notification.Name("markoder.formatAction")
 }

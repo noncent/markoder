@@ -35,8 +35,13 @@ enum ExportService {
         presentMessage("Themed HTML is on the clipboard.", style: .informational, title: "Copied")
     }
 
-    /// Multipage A4 PDF via print pagination (not a single cropped WKPDF rect / tall strip).
-    static func exportPDFA4(from webView: WKWebView, suggestedName: String = "document.pdf") {
+    /// Multipage PDF via print pagination (not a single cropped WKPDF rect / tall strip).
+    static func exportPDF(
+        from webView: WKWebView,
+        suggestedName: String = "document.pdf",
+        paperSize: PDFPaperSize = .a4,
+        marginInches: Double = 1.0
+    ) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.pdf]
         panel.nameFieldStringValue = suggestedName
@@ -44,29 +49,26 @@ enum ExportService {
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         let printInfo = NSPrintInfo.shared.copy() as! NSPrintInfo
-        // A4 in points (72 dpi): 210mm × 297mm; Office-like 1" (25.4mm) gutters.
-        printInfo.paperSize = NSSize(width: 595.28, height: 841.89)
-        let inch = 72.0
-        printInfo.topMargin = inch
-        printInfo.bottomMargin = inch
-        printInfo.leftMargin = inch
-        printInfo.rightMargin = inch
+        printInfo.paperSize = paperSize.pointSize
+        let margin = max(0.25, min(2.0, marginInches)) * 72.0
+        printInfo.topMargin = margin
+        printInfo.bottomMargin = margin
+        printInfo.leftMargin = margin
+        printInfo.rightMargin = margin
         printInfo.horizontalPagination = .fit
         printInfo.verticalPagination = .automatic
         printInfo.isHorizontallyCentered = true
         printInfo.isVerticallyCentered = false
         printInfo.jobDisposition = .save
         printInfo.dictionary()[NSPrintInfo.AttributeKey.jobSavingURL] = url
-        // Keep CSS backgrounds (table headers, code chips, zebra) in the PDF.
         printInfo.dictionary()[NSPrintInfo.AttributeKey(rawValue: "NSPrintBackgrounds")] = true
 
         let operation = webView.printOperation(with: printInfo)
         operation.showsPrintPanel = false
         operation.showsProgressPanel = false
-        // Run on the offscreen webview's window if present; otherwise fabricate one.
         if webView.window == nil {
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 794, height: 1123),
+                contentRect: NSRect(x: 0, y: 0, width: paperSize.pointSize.width, height: paperSize.pointSize.height),
                 styleMask: [.titled],
                 backing: .buffered,
                 defer: false
@@ -75,12 +77,16 @@ enum ExportService {
             window.orderOut(nil)
         }
         guard let window = webView.window else {
-            // Fallback: full-document createPDF (may be a tall single page).
             fallbackCreatePDF(from: webView, to: url)
             return
         }
         operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
         presentMessage("Saved PDF to\n\(url.path)", style: .informational, title: "Export Complete")
+    }
+
+    /// Back-compat alias.
+    static func exportPDFA4(from webView: WKWebView, suggestedName: String = "document.pdf") {
+        exportPDF(from: webView, suggestedName: suggestedName, paperSize: .a4, marginInches: 1.0)
     }
 
     private static func fallbackCreatePDF(from webView: WKWebView, to url: URL) {

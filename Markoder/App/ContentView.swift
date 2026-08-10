@@ -39,6 +39,7 @@ struct ContentView: View {
     @State private var applyEditorScroll = false
     @State private var showLinkSheet = false
     @State private var linkProblems: [MarkdownLinkHit] = []
+    @State private var pendingFormat: MarkdownFormatAction?
     @Environment(\.openSettings) private var openSettings
 
     private var webBaseURL: URL? { WebResourceProvider.baseURL }
@@ -48,29 +49,49 @@ struct ContentView: View {
         guard let slashQuery else { return [] }
         return SlashSnippet.filtered(query: slashQuery)
     }
+    private var paletteItems: [MarkoderCommandItem] {
+        var items = MarkoderCommandCatalog.items(themes: PreviewTheme.pickerThemes)
+        for heading in outlineHeadings {
+            let marks = String(repeating: "#", count: heading.level)
+            items.append(
+                MarkoderCommandItem(
+                    id: "goto-\(heading.id)",
+                    title: heading.title,
+                    subtitle: "Go to heading · \(marks)",
+                    systemImage: "text.alignleft",
+                    keywords: ["heading", "goto", "symbol", heading.title],
+                    actionID: "gotoHeading:\(heading.lineIndex)"
+                )
+            )
+        }
+        return items
+    }
 
     private var documentDirectoryURL: URL? {
         fileURL?.deletingLastPathComponent()
     }
 
     var body: some View {
-        rootContent
-            .frame(minWidth: 900, minHeight: 560)
-            .toolbar { toolbarContent }
-            .onAppear(perform: handleAppear)
-            .onChange(of: document.text) { _, newValue in
-                documentStats = DocumentStats.compute(from: newValue)
-                scheduleRender()
-            }
-            .onChange(of: preferences.selectedThemeID) { _, _ in scheduleRender(immediate: true) }
-            .onChange(of: preferences.previewRenderToken) { _, _ in scheduleRender(immediate: true) }
-            .onChange(of: preferences.autosaveToken) { _, _ in startAutosaveIfNeeded() }
-            .onChange(of: layoutMode) { _, newValue in preferences.layoutMode = newValue }
+        decoratedRoot
+    }
+
+    private var decoratedRoot: some View {
+        rootWithSheets
+            .onDrop(of: [.fileURL], isTargeted: nil, perform: handleDrop)
+    }
+
+    private var rootWithSheets: some View {
+        rootWithNotifications
+            .sheet(isPresented: $showCleanAI) { cleanAISheet }
+            .sheet(isPresented: $showCommandPalette) { commandPaletteSheet }
+            .sheet(isPresented: $showLinkSheet) { linkValidationSheet }
+    }
+
+    private var rootWithNotifications: some View {
+        rootWithLifecycle
             .onReceive(NotificationCenter.default.publisher(for: .markoderSetLayoutMode), perform: handleLayoutNotification)
             .onReceive(NotificationCenter.default.publisher(for: .markoderExportPDF)) { _ in exportPDF() }
-            .onReceive(NotificationCenter.default.publisher(for: .markoderExportHTML)) { _ in
-                exportThemedHTML()
-            }
+            .onReceive(NotificationCenter.default.publisher(for: .markoderExportHTML)) { _ in exportThemedHTML() }
             .onReceive(NotificationCenter.default.publisher(for: .markoderCopyHTML)) { _ in
                 ExportService.copyHTML(buildStandaloneHTML())
             }
@@ -78,15 +99,7 @@ struct ContentView: View {
                 showFindReplace = true
             }
             .onReceive(NotificationCenter.default.publisher(for: .markoderShowCleanAI)) { _ in
-                cleanRemoveHR = preferences.cleanupRemoveHorizontalRules
-                cleanNormalizeDashes = preferences.cleanupNormalizeDashes
-                cleanStripEmoji = preferences.cleanupStripEmoji
-                if !cleanRemoveHR && !cleanNormalizeDashes && !cleanStripEmoji {
-                    cleanRemoveHR = true
-                    cleanNormalizeDashes = true
-                    cleanStripEmoji = true
-                }
-                showCleanAI = true
+                presentCleanAI()
             }
             .onReceive(NotificationCenter.default.publisher(for: .markoderShowCommandPalette)) { _ in
                 paletteQuery = ""
@@ -103,45 +116,84 @@ struct ContentView: View {
                 previewReloadToken += 1
                 scheduleRender(immediate: true)
             }
-            .sheet(isPresented: $showCleanAI) {
-                CleanAIMarkdownSheet(
-                    removeHorizontalRules: $cleanRemoveHR,
-                    normalizeDashes: $cleanNormalizeDashes,
-                    stripEmoji: $cleanStripEmoji,
-                    onApply: {
-                        let options = AIMarkdownCleanup.Options(
-                            removeHorizontalRules: cleanRemoveHR,
-                            normalizeDashes: cleanNormalizeDashes,
-                            stripEmoji: cleanStripEmoji
-                        )
-                        document.text = AIMarkdownCleanup.clean(document.text, options: options)
-                        showCleanAI = false
-                    },
-                    onCancel: { showCleanAI = false }
-                )
+            .onReceive(NotificationCenter.default.publisher(for: .markoderFormatAction)) { note in
+                handleFormatNotification(note)
             }
-            .sheet(isPresented: $showCommandPalette) {
-                CommandPaletteView(
-                    query: $paletteQuery,
-                    items: MarkoderCommandCatalog.items(themes: PreviewTheme.pickerThemes),
-                    onSelect: { item in
-                        showCommandPalette = false
-                        runCommand(item.actionID)
-                    },
-                    onCancel: { showCommandPalette = false }
-                )
+    }
+
+    private var rootWithLifecycle: some View {
+        rootContent
+            .frame(minWidth: 900, minHeight: 560)
+            .toolbar { toolbarContent }
+            .onAppear(perform: handleAppear)
+            .onChange(of: document.text) { _, newValue in
+                documentStats = DocumentStats.compute(from: newValue)
+                scheduleRender()
             }
-            .sheet(isPresented: $showLinkSheet) {
-                LinkValidationSheet(
-                    hits: linkProblems,
-                    onClose: { showLinkSheet = false },
-                    onJump: { hit in
-                        jumpToLine(hit.lineIndex)
-                        showLinkSheet = false
-                    }
+            .onChange(of: preferences.selectedThemeID) { _, _ in scheduleRender(immediate: true) }
+            .onChange(of: preferences.previewRenderToken) { _, _ in scheduleRender(immediate: true) }
+            .onChange(of: preferences.autosaveToken) { _, _ in startAutosaveIfNeeded() }
+            .onChange(of: layoutMode) { _, newValue in preferences.layoutMode = newValue }
+    }
+
+    private var cleanAISheet: some View {
+        CleanAIMarkdownSheet(
+            removeHorizontalRules: $cleanRemoveHR,
+            normalizeDashes: $cleanNormalizeDashes,
+            stripEmoji: $cleanStripEmoji,
+            onApply: {
+                let options = AIMarkdownCleanup.Options(
+                    removeHorizontalRules: cleanRemoveHR,
+                    normalizeDashes: cleanNormalizeDashes,
+                    stripEmoji: cleanStripEmoji
                 )
+                document.text = AIMarkdownCleanup.clean(document.text, options: options)
+                showCleanAI = false
+            },
+            onCancel: { showCleanAI = false }
+        )
+    }
+
+    private var commandPaletteSheet: some View {
+        CommandPaletteView(
+            query: $paletteQuery,
+            items: paletteItems,
+            onSelect: { item in
+                showCommandPalette = false
+                runCommand(item.actionID)
+            },
+            onCancel: { showCommandPalette = false }
+        )
+    }
+
+    private var linkValidationSheet: some View {
+        LinkValidationSheet(
+            hits: linkProblems,
+            onClose: { showLinkSheet = false },
+            onJump: { hit in
+                jumpToLine(hit.lineIndex)
+                showLinkSheet = false
             }
-            .onDrop(of: [.fileURL], isTargeted: nil, perform: handleDrop)
+        )
+    }
+
+    private func presentCleanAI() {
+        cleanRemoveHR = preferences.cleanupRemoveHorizontalRules
+        cleanNormalizeDashes = preferences.cleanupNormalizeDashes
+        cleanStripEmoji = preferences.cleanupStripEmoji
+        if !cleanRemoveHR && !cleanNormalizeDashes && !cleanStripEmoji {
+            cleanRemoveHR = true
+            cleanNormalizeDashes = true
+            cleanStripEmoji = true
+        }
+        showCleanAI = true
+    }
+
+    private func handleFormatNotification(_ note: Notification) {
+        if let raw = note.userInfo?["action"] as? String,
+           let action = MarkdownFormatAction(rawValue: raw) {
+            pendingFormat = action
+        }
     }
 
     @ViewBuilder
@@ -279,7 +331,9 @@ struct ContentView: View {
             onSnippetInserted: {
                 pendingSnippet = nil
                 slashQuery = nil
-            }
+            },
+            pendingFormat: pendingFormat,
+            onFormatApplied: { pendingFormat = nil }
         )
     }
 
@@ -408,6 +462,22 @@ struct ContentView: View {
             }
             .help("Find and Replace")
 
+            Menu {
+                Button("Bold") { pendingFormat = .bold }
+                Button("Italic") { pendingFormat = .italic }
+                Button("Inline Code") { pendingFormat = .code }
+                Button("Link…") { pendingFormat = .link }
+                Divider()
+                Button("Bullet List") { pendingFormat = .bulletList }
+                Button("Numbered List") { pendingFormat = .numberedList }
+                Divider()
+                Button("Fold Section") { pendingFormat = .foldSection }
+                Button("Unfold All") { pendingFormat = .unfoldAll }
+            } label: {
+                Label("Format", systemImage: "bold")
+            }
+            .help("Markdown formatting")
+
             Button {
                 paletteQuery = ""
                 showCommandPalette = true
@@ -424,7 +494,7 @@ struct ContentView: View {
             .help("Clean Markdown…")
 
             Menu {
-                Button("Export PDF (A4)…") { exportPDF() }
+                Button("Export PDF…") { exportPDF() }
                 Button("Export HTML…") { exportThemedHTML() }
                 Button("Copy HTML") { ExportService.copyHTML(buildStandaloneHTML()) }
                 Divider()
@@ -479,6 +549,13 @@ struct ContentView: View {
         }
         if actionID.hasPrefix("theme:") {
             preferences.selectedThemeID = String(actionID.dropFirst("theme:".count))
+            return
+        }
+        if actionID.hasPrefix("gotoHeading:") {
+            let raw = String(actionID.dropFirst("gotoHeading:".count))
+            if let line = Int(raw) {
+                jumpToLine(line)
+            }
             return
         }
         switch actionID {
@@ -569,8 +646,8 @@ struct ContentView: View {
     }
 
     private func exportPDF() {
-        // Dedicated PDF HTML (A4 print CSS) + same scripts as live preview.
         let theme = preferences.resolvedTheme()
+        let toc = preferences.exportIncludeTOC ? ExportTOC.html(from: document.text) : ""
         let screen = MarkdownRenderService.render(
             markdown: document.text,
             theme: theme,
@@ -580,7 +657,7 @@ struct ContentView: View {
             documentBaseURL: documentDirectoryURL
         )
         let pdfHTML = PreviewHTMLBuilder.build(
-            bodyHTML: (screen.frontMatterHTML ?? "") + screen.bodyHTML,
+            bodyHTML: toc + (screen.frontMatterHTML ?? "") + screen.bodyHTML,
             theme: theme,
             resourceBaseURL: webBaseURL,
             documentBaseURL: documentDirectoryURL,
@@ -590,21 +667,27 @@ struct ContentView: View {
         let config = WKWebViewConfiguration()
         config.defaultWebpagePreferences.allowsContentJavaScript = true
         MarkdownPreviewView.injectBundledScripts(into: config, resourceBaseURL: webBaseURL)
-        // ~A4 CSS px width at 96dpi so layout matches print width before pagination.
-        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: 794, height: 2000), configuration: config)
+        let paper = preferences.exportPaperSize.pointSize
+        let webView = WKWebView(frame: NSRect(x: 0, y: 0, width: paper.width, height: 2000), configuration: config)
         previewWebView = webView
         webView.navigationDelegate = PDFExportNavigationRelay.shared
         PDFExportNavigationRelay.shared.resourceBaseURL = webBaseURL
         webView.loadHTMLString(pdfHTML, baseURL: webBaseURL)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_600_000_000)
-            ExportService.exportPDFA4(from: webView, suggestedName: exportBaseName + ".pdf")
+            ExportService.exportPDF(
+                from: webView,
+                suggestedName: exportBaseName + ".pdf",
+                paperSize: preferences.exportPaperSize,
+                marginInches: preferences.exportMarginInches
+            )
         }
     }
 
     /// Self-contained HTML matching the themed live preview (stage/paper + runtime scripts).
     private func buildStandaloneHTML() -> String {
-        MarkdownRenderService.render(
+        let toc = preferences.exportIncludeTOC ? ExportTOC.html(from: document.text) : ""
+        let output = MarkdownRenderService.render(
             markdown: document.text,
             theme: preferences.resolvedTheme(),
             showFrontMatter: preferences.showFrontMatter,
@@ -612,7 +695,18 @@ struct ContentView: View {
             resourceBaseURL: webBaseURL,
             documentBaseURL: documentDirectoryURL,
             embedRuntime: true
-        ).fullHTML
+        )
+        if toc.isEmpty {
+            return output.fullHTML
+        }
+        return PreviewHTMLBuilder.build(
+            bodyHTML: toc + (output.frontMatterHTML ?? "") + output.bodyHTML,
+            theme: preferences.resolvedTheme(),
+            resourceBaseURL: webBaseURL,
+            documentBaseURL: documentDirectoryURL,
+            exportMode: .screen,
+            embedRuntime: true
+        )
     }
 
     private func exportThemedHTML() {

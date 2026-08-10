@@ -63,6 +63,10 @@ Regenerate screenshots locally:
 - Optional editor ↔ preview scroll sync
 - Command palette (⇧⌘P) and slash `/` quick-insert snippets
 - Spell checking, link validation (empty / missing relative files)
+- Format menu: bold / italic / code / link / lists; heading fold (⌥⌘[)
+- Smart paste: URL → Markdown link
+- Fuzzy go-to-heading via command palette
+- Export PDF paper size (A4 / Letter), margins, optional table of contents
 - Safer http(s) link opening in the default browser
 - Export filenames prefer front-matter `title`; success / missing-asset feedback
 

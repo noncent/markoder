@@ -16,14 +16,32 @@ struct MarkdownTextView: NSViewRepresentable {
     var onSlashQuery: ((String?) -> Void)? = nil
     var pendingSnippet: SlashSnippet? = nil
     var onSnippetInserted: (() -> Void)? = nil
+    var pendingFormat: MarkdownFormatAction? = nil
+    var onFormatApplied: (() -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
 
     func makeNSView(context: Context) -> NSScrollView {
-        let scrollView = NSTextView.scrollableTextView()
-        guard let textView = scrollView.documentView as? NSTextView else { return scrollView }
+        let scrollView = NSScrollView()
+        scrollView.hasVerticalScroller = true
+        scrollView.hasHorizontalScroller = true
+        scrollView.autohidesScrollers = true
+        scrollView.borderType = .noBorder
+        scrollView.drawsBackground = false
+
+        let textView = MarkoderEditorTextView(frame: .zero)
+        textView.minSize = .zero
+        textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        textView.isVerticallyResizable = true
+        textView.isHorizontallyResizable = false
+        textView.autoresizingMask = [.width]
+        textView.textContainer?.widthTracksTextView = true
+        textView.textContainer?.containerSize = NSSize(
+            width: scrollView.contentSize.width,
+            height: CGFloat.greatestFiniteMagnitude
+        )
 
         textView.delegate = context.coordinator
         textView.isRichText = false
@@ -40,7 +58,11 @@ struct MarkdownTextView: NSViewRepresentable {
         textView.textColor = NSColor.textColor
         textView.usesFindBar = true
         textView.isIncrementalSearchingEnabled = true
+        textView.formatHandler = { [weak coordinator = context.coordinator] action in
+            coordinator?.handleFormat(action)
+        }
 
+        scrollView.documentView = textView
         context.coordinator.textView = textView
         context.coordinator.scrollView = scrollView
         context.coordinator.lineNumberView = LineNumberRulerView(textView: textView)
@@ -66,12 +88,16 @@ struct MarkdownTextView: NSViewRepresentable {
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
-        guard let textView = scrollView.documentView as? NSTextView else { return }
+        guard let textView = scrollView.documentView as? MarkoderEditorTextView else { return }
         context.coordinator.parent = self
         context.coordinator.scrollView = scrollView
+        textView.formatHandler = { [weak coordinator = context.coordinator] action in
+            coordinator?.handleFormat(action)
+        }
 
         if textView.string != text {
             let selected = textView.selectedRanges
+            context.coordinator.clearFolds()
             textView.string = text
             textView.selectedRanges = selected
             if syntaxHighlighting {
@@ -107,6 +133,11 @@ struct MarkdownTextView: NSViewRepresentable {
             context.coordinator.insertSnippet(snippet)
             DispatchQueue.main.async { onSnippetInserted?() }
         }
+
+        if let format = pendingFormat {
+            context.coordinator.handleFormat(format)
+            DispatchQueue.main.async { onFormatApplied?() }
+        }
     }
 
     private func applyWrapping(_ textView: NSTextView, wrapping: Bool) {
@@ -125,11 +156,12 @@ struct MarkdownTextView: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTextViewDelegate {
         var parent: MarkdownTextView
-        weak var textView: NSTextView?
+        weak var textView: MarkoderEditorTextView?
         weak var scrollView: NSScrollView?
         var lineNumberView: LineNumberRulerView?
         private var suppressScrollReport = false
         private var lastReportedFraction: Double = -1
+        private var foldedRanges: [NSRange] = []
 
         init(_ parent: MarkdownTextView) {
             self.parent = parent
@@ -141,6 +173,7 @@ struct MarkdownTextView: NSViewRepresentable {
 
         func textDidChange(_ notification: Notification) {
             guard let textView = notification.object as? NSTextView else { return }
+            clearFolds()
             parent.text = textView.string
             if parent.syntaxHighlighting {
                 applySyntaxHighlight()
@@ -190,6 +223,65 @@ struct MarkdownTextView: NSViewRepresentable {
             }
         }
 
+        func handleFormat(_ action: MarkdownFormatAction) {
+            guard let textView else { return }
+            switch action {
+            case .foldSection:
+                toggleFold(at: textView.selectedRange().location)
+            case .unfoldAll:
+                clearFolds()
+            default:
+                MarkdownFormatting.apply(action, to: textView)
+                parent.text = textView.string
+                if parent.syntaxHighlighting {
+                    applySyntaxHighlight()
+                }
+            }
+        }
+
+        func toggleFold(at utf16Offset: Int) {
+            guard let textView else { return }
+            guard let body = MarkdownFormatting.foldableBodyRange(in: textView.string, containingUTF16Offset: utf16Offset) else {
+                NSSound.beep()
+                return
+            }
+            if let idx = foldedRanges.firstIndex(where: { NSEqualRanges($0, body) }) {
+                foldedRanges.remove(at: idx)
+            } else {
+                foldedRanges.append(body)
+            }
+            applyFoldAttributes()
+        }
+
+        func clearFolds() {
+            guard !foldedRanges.isEmpty else { return }
+            foldedRanges.removeAll()
+            applyFoldAttributes()
+        }
+
+        private func applyFoldAttributes() {
+            guard let textView, let layoutManager = textView.layoutManager else { return }
+            let fullChar = NSRange(location: 0, length: (textView.string as NSString).length)
+            guard fullChar.length > 0 else { return }
+            let fullGlyph = layoutManager.glyphRange(forCharacterRange: fullChar, actualCharacterRange: nil)
+            if fullGlyph.length > 0 {
+                for glyphIndex in fullGlyph.location..<NSMaxRange(fullGlyph) {
+                    layoutManager.setNotShownAttribute(false, forGlyphAt: glyphIndex)
+                }
+            }
+            for range in foldedRanges {
+                guard range.length > 0, NSMaxRange(range) <= fullChar.length else { continue }
+                let glyphRange = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+                guard glyphRange.length > 0 else { continue }
+                for glyphIndex in glyphRange.location..<NSMaxRange(glyphRange) {
+                    layoutManager.setNotShownAttribute(true, forGlyphAt: glyphIndex)
+                }
+            }
+            layoutManager.invalidateLayout(forCharacterRange: fullChar, actualCharacterRange: nil)
+            textView.needsDisplay = true
+            lineNumberView?.needsDisplay = true
+        }
+
         func insertSnippet(_ snippet: SlashSnippet) {
             guard let textView else { return }
             let selected = textView.selectedRange()
@@ -229,7 +321,6 @@ struct MarkdownTextView: NSViewRepresentable {
                 return
             }
             let prefix = (line as NSString).substring(to: caretInLine)
-            // Slash at line start or after whitespace only.
             if let slashIdx = prefix.lastIndex(of: "/") {
                 let before = slashIdx == prefix.startIndex ? "" : String(prefix[..<slashIdx])
                 let okBefore = before.isEmpty || before.last?.isWhitespace == true
@@ -266,8 +357,37 @@ struct MarkdownTextView: NSViewRepresentable {
                 }
             }
             textView.selectedRanges = selected
+            applyFoldAttributes()
         }
     }
+}
+
+/// NSTextView with smart paste and Format menu responders.
+final class MarkoderEditorTextView: NSTextView {
+    var formatHandler: ((MarkdownFormatAction) -> Void)?
+
+    override func paste(_ sender: Any?) {
+        let selected = selectedRange()
+        let selectedText = (string as NSString).substring(with: selected)
+        if let smart = MarkdownFormatting.smartPasteString(from: NSPasteboard.general, selectedText: selectedText) {
+            if shouldChangeText(in: selected, replacementString: smart) {
+                replaceCharacters(in: selected, with: smart)
+                didChangeText()
+                setSelectedRange(NSRange(location: selected.location + (smart as NSString).length, length: 0))
+            }
+            return
+        }
+        super.paste(sender)
+    }
+
+    @objc func markoderBold(_ sender: Any?) { formatHandler?(.bold) }
+    @objc func markoderItalic(_ sender: Any?) { formatHandler?(.italic) }
+    @objc func markoderInlineCode(_ sender: Any?) { formatHandler?(.code) }
+    @objc func markoderLink(_ sender: Any?) { formatHandler?(.link) }
+    @objc func markoderBulletList(_ sender: Any?) { formatHandler?(.bulletList) }
+    @objc func markoderNumberedList(_ sender: Any?) { formatHandler?(.numberedList) }
+    @objc func markoderFoldSection(_ sender: Any?) { formatHandler?(.foldSection) }
+    @objc func markoderUnfoldAll(_ sender: Any?) { formatHandler?(.unfoldAll) }
 }
 
 final class LineNumberRulerView: NSRulerView {

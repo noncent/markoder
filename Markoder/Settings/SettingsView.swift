@@ -606,6 +606,8 @@ private struct ThemeCard: View {
 // MARK: - Export
 
 private struct ExportSettingsPane: View {
+    @EnvironmentObject private var preferences: AppPreferences
+
     var body: some View {
         Form {
             SettingsPaneHeader(
@@ -615,10 +617,29 @@ private struct ExportSettingsPane: View {
             )
 
             Section {
+                Picker("Paper size", selection: $preferences.exportPaperSize) {
+                    ForEach(PDFPaperSize.allCases) { size in
+                        Text(size.displayName).tag(size)
+                    }
+                }
+                SettingsSliderRow(
+                    title: "Margins",
+                    value: $preferences.exportMarginInches,
+                    range: 0.5...1.5,
+                    step: 0.25
+                ) { String(format: "%.2g in", $0) }
+                Toggle("Include table of contents", isOn: $preferences.exportIncludeTOC)
+            } header: {
+                Text("PDF & HTML options")
+            } footer: {
+                Text("Paper size and margins apply to PDF. TOC is injected at the top of exported PDF and HTML when enabled.")
+            }
+
+            Section {
                 ExportFeatureCard(
-                    title: "PDF (A4)",
+                    title: "PDF",
                     systemImage: "doc.richtext",
-                    detail: "Full multipage A4 (210 × 297 mm) with 1 inch (25.4 mm) margins. Theme fills for table headers, code chips, and zebra rows are preserved."
+                    detail: "Multipage PDF using your paper size and margins. Theme fills for table headers, code chips, and zebra rows are preserved."
                 )
                 ExportFeatureCard(
                     title: "HTML",

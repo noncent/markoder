@@ -20,8 +20,11 @@ Use [`Samples/welcome.md`](../Samples/welcome.md) after installing or running fr
 - [ ] **Reload** refreshes the preview without crashing
 - [ ] Outline lists headings; click jumps the editor
 - [ ] Scroll sync moves preview when editor scrolls (Split + Sync on)
-- [ ] ⇧⌘P opens command palette
+- [ ] ⇧⌘P opens command palette (includes heading jump)
 - [ ] Typing `/` at line start shows insert snippets
+- [ ] ⌘B / ⌘I wrap selection; paste URL over selection makes a link
+- [ ] Format → Fold Section hides body under heading; Unfold All restores
+- [ ] Settings → Export: paper size / margins / TOC toggle
 - [ ] Validate Links… reports empty/missing relative links when present
 
 ## Themes
@@ -41,7 +44,7 @@ Use [`Samples/welcome.md`](../Samples/welcome.md) after installing or running fr
 - [ ] Export → Export HTML… suggests a name from front-matter title when present
 - [ ] Saved HTML opens in a browser with theme + Mermaid/math when possible
 - [ ] Export → Copy HTML places HTML on the clipboard (confirmation alert)
-- [ ] Export → Export PDF (A4)… saves a multipage PDF
+- [ ] Export → Export PDF… saves a multipage PDF (paper size from Settings)
 
 ## Settings
 
