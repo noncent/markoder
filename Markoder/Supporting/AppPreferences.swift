@@ -46,6 +46,10 @@ final class AppPreferences: ObservableObject {
         didSet { defaults.set(ignoreFrontMatter, forKey: Keys.ignoreFrontMatter) }
     }
 
+    @Published var useGlobalPreviewOverrides: Bool = false {
+        didSet { defaults.set(useGlobalPreviewOverrides, forKey: Keys.useGlobalPreviewOverrides) }
+    }
+
     @Published var previewFontFamily: String = "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Helvetica Neue\", sans-serif" {
         didSet { defaults.set(previewFontFamily, forKey: Keys.previewFontFamily) }
     }
@@ -156,6 +160,7 @@ final class AppPreferences: ObservableObject {
         static let autosaveInterval = "autosaveInterval"
         static let showFrontMatter = "showFrontMatter"
         static let ignoreFrontMatter = "ignoreFrontMatter"
+        static let useGlobalPreviewOverrides = "useGlobalPreviewOverrides"
         static let previewFontFamily = "previewFontFamily"
         static let previewFontSize = "previewFontSize"
         static let previewLineHeight = "previewLineHeight"
@@ -191,6 +196,15 @@ final class AppPreferences: ObservableObject {
 
     private func loadFromDefaults() {
         defaults.synchronize()
+        let hadLegacyPreviewSettings = [
+            Keys.previewFontFamily, Keys.previewFontSize, Keys.previewLineHeight,
+            Keys.previewParagraphSpacing, Keys.previewPageWidth, Keys.tableBorderStyle,
+            Keys.codeBlockTheme, Keys.mermaidTheme
+        ].contains { defaults.object(forKey: $0) != nil }
+        useGlobalPreviewOverrides = Self.globalOverridesDefault(
+            storedValue: defaults.object(forKey: Keys.useGlobalPreviewOverrides) as? Bool,
+            hasLegacyPreviewSettings: hadLegacyPreviewSettings
+        )
         let storedLayout = defaults.string(forKey: Keys.layoutMode) ?? LayoutMode.split.rawValue
         if storedLayout == "HTML" {
             layoutMode = .htmlSource
@@ -256,6 +270,7 @@ final class AppPreferences: ObservableObject {
     var previewRenderToken: String {
         [
             selectedThemeID,
+            useGlobalPreviewOverrides.description,
             showFrontMatter.description,
             ignoreFrontMatter.description,
             previewFontFamily,
@@ -326,15 +341,17 @@ final class AppPreferences: ObservableObject {
             theme = PreviewTheme.builtIn.first { $0.id == selectedThemeID } ?? .light
         }
 
-        theme.bodyFont = previewFontFamily
-        theme.fontFamily = previewFontFamily
-        theme.fontSize = previewFontSize
-        theme.lineHeight = previewLineHeight
-        theme.paragraphSpacing = previewParagraphSpacing
-        theme.pageWidth = previewPageWidth
-        theme.tableBorderStyle = tableBorderStyle
-        theme.codeBlockTheme = codeBlockTheme
-        theme.mermaidTheme = mermaidTheme
+        if useGlobalPreviewOverrides {
+            theme.bodyFont = previewFontFamily
+            theme.fontFamily = previewFontFamily
+            theme.fontSize = previewFontSize
+            theme.lineHeight = previewLineHeight
+            theme.paragraphSpacing = previewParagraphSpacing
+            theme.pageWidth = previewPageWidth
+            theme.tableBorderStyle = tableBorderStyle
+            theme.codeBlockTheme = codeBlockTheme
+            theme.mermaidTheme = mermaidTheme
+        }
 
         // Legacy 3-field override (still supported).
         if useCustomColors && selectedThemeID != "custom" {
@@ -346,5 +363,9 @@ final class AppPreferences: ObservableObject {
             if !customHeadingColor.isEmpty { theme.headingColor = customHeadingColor }
         }
         return theme
+    }
+
+    static func globalOverridesDefault(storedValue: Bool?, hasLegacyPreviewSettings: Bool) -> Bool {
+        storedValue ?? hasLegacyPreviewSettings
     }
 }

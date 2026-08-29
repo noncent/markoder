@@ -53,9 +53,10 @@ Regenerate screenshots locally:
 - Configurable autosave
 - Live preview: headings, emphasis, lists, task lists, tables, code, blockquotes, images, links
 - Front matter display / ignore preferences
-- Studio themes: Boardroom, Paper, Cool, Ink, Warm, Deck, High Contrast + Custom builder
+- 13 Studio themes: Boardroom, Paper, Cool, Ink, Warm, Deck, Minimal Report, Journal, Carbon, Bloom, Magazine, Portfolio, High Contrast + Custom builder
 - Customizable preview typography, colors, table borders, code theme, Mermaid theme
 - Offline Mermaid diagrams, KaTeX math, highlight.js code highlighting
+- GitHub-style NOTE / TIP / IMPORTANT / WARNING / CAUTION callouts and titled-image captions
 - Export PDF (A4, 1″ margins) and themed self-contained HTML; copy HTML
 - AI Markdown cleanup (HR / dashes / emoji) for preview and edit
 - Status bar: word / character counts, reading-time estimate, preview reload

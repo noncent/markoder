@@ -13,7 +13,12 @@ Use [`Samples/welcome.md`](../Samples/welcome.md) after installing or running fr
 - [ ] Title **Markoder Sample** renders with Studio styling
 - [ ] Front matter box shows `author` / `title`
 - [ ] Feature matrix table has themed header row
+- [ ] Wide feature table scrolls horizontally at narrow preview widths without clipping the page
 - [ ] Swift code block is highlighted
+- [ ] Swift code block shows a compact `SWIFT` language label
+- [ ] IMPORTANT and TIP alerts render as distinct callout panels
+- [ ] Titled preview image renders with a centered figure caption
+- [ ] Nested list spacing and markers remain readable
 - [ ] Mermaid flowchart renders
 - [ ] Inline `$E = mc^2$` and block math render
 - [ ] Status bar shows words · chars · reading time · pages · **Ready**
@@ -31,6 +36,10 @@ Use [`Samples/welcome.md`](../Samples/welcome.md) after installing or running fr
 
 - [ ] Switch toolbar theme to Studio Ink (dark preview)
 - [ ] Switch to Studio Warm (parchment / amber accents)
+- [ ] Check Minimal Report, Journal, Carbon, Bloom, Magazine, and Portfolio
+- [ ] Check High Contrast for visible borders, focus, links, and table cells
+- [ ] Settings → Preview: disable global overrides and confirm each preset changes typography/layout
+- [ ] Re-enable global overrides and confirm font size, spacing, width, table, code, and Mermaid settings win
 - [ ] Switch back to Studio Boardroom
 
 ## Editing

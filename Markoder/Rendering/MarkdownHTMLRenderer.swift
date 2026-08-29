@@ -71,7 +71,13 @@ struct MarkdownHTMLRenderer: MarkupVisitor {
     }
 
     mutating func visitParagraph(_ paragraph: Paragraph) -> String {
-        "<p>\(renderChildren(paragraph))</p>\n"
+        if paragraph.childCount == 1,
+           let image = paragraph.child(at: 0) as? Image,
+           let caption = image.title?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !caption.isEmpty {
+            return renderFigure(image, caption: caption)
+        }
+        return "<p>\(renderChildren(paragraph))</p>\n"
     }
 
     mutating func visitHeading(_ heading: Heading) -> String {
@@ -93,12 +99,28 @@ struct MarkdownHTMLRenderer: MarkupVisitor {
         if language.lowercased() == "mermaid" {
             return "<div class=\"mermaid\">\(code)</div>\n"
         }
-        let langClass = language.isEmpty ? "" : " class=\"language-\(HTMLEscape.escape(language))\""
-        return "<pre><code\(langClass)>\(code)</code></pre>\n"
+        guard !language.isEmpty else {
+            return "<pre><code>\(code)</code></pre>\n"
+        }
+        let languageID = language.lowercased()
+            .map { $0.isLetter || $0.isNumber || $0 == "+" || $0 == "-" ? $0 : "-" }
+        let langClass = String(languageID)
+        let label = HTMLEscape.escape(language)
+        return "<pre data-language=\"\(label)\"><code class=\"language-\(langClass)\">\(code)</code></pre>\n"
     }
 
     mutating func visitBlockQuote(_ blockQuote: BlockQuote) -> String {
-        "<blockquote>\(renderChildren(blockQuote))</blockquote>\n"
+        let content = renderChildren(blockQuote)
+        guard let alert = parseAlert(from: content) else {
+            return "<blockquote>\(content)</blockquote>\n"
+        }
+        return """
+        <aside class="callout callout-\(alert.kind)" role="note">
+        <div class="callout-title">\(alert.title)</div>
+        \(alert.body)
+        </aside>
+
+        """
     }
 
     mutating func visitThematicBreak(_ thematicBreak: ThematicBreak) -> String {
@@ -144,7 +166,7 @@ struct MarkdownHTMLRenderer: MarkupVisitor {
 
     mutating func visitImage(_ image: Image) -> String {
         let src = HTMLEscape.escape(image.source ?? "")
-        let alt = renderChildren(image)
+        let alt = HTMLEscape.escape(image.plainText)
         let title = image.title.map { " title=\"\(HTMLEscape.escape($0))\"" } ?? ""
         return "<img src=\"\(src)\" alt=\"\(alt)\"\(title) />"
     }
@@ -166,10 +188,10 @@ struct MarkdownHTMLRenderer: MarkupVisitor {
     }
 
     mutating func visitTable(_ table: Table) -> String {
-        var html = "<table>\n"
+        var html = "<div class=\"table-scroll\" role=\"region\" aria-label=\"Scrollable table\" tabindex=\"0\">\n<table>\n"
         html += visit(table.head)
         html += visit(table.body)
-        html += "</table>\n"
+        html += "</table>\n</div>\n"
         return html
     }
 
@@ -198,6 +220,36 @@ struct MarkdownHTMLRenderer: MarkupVisitor {
 
     mutating func renderDocument(_ markdown: String) -> String {
         visit(Document(parsing: markdown))
+    }
+
+    private func renderFigure(_ image: Image, caption: String) -> String {
+        let src = HTMLEscape.escape(image.source ?? "")
+        let alt = HTMLEscape.escape(image.plainText)
+        let safeCaption = HTMLEscape.escape(caption)
+        return """
+        <figure>
+        <img src="\(src)" alt="\(alt)" title="\(safeCaption)" />
+        <figcaption>\(safeCaption)</figcaption>
+        </figure>
+
+        """
+    }
+
+    private func parseAlert(from html: String) -> (kind: String, title: String, body: String)? {
+        let pattern = #"^\s*<p>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(?:\n|<br\s*/?>)?"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return nil
+        }
+        let range = NSRange(html.startIndex..<html.endIndex, in: html)
+        guard let match = regex.firstMatch(in: html, range: range),
+              match.range.location != NSNotFound,
+              let kindRange = Range(match.range(at: 1), in: html) else {
+            return nil
+        }
+        let title = String(html[kindRange]).uppercased()
+        let body = regex.stringByReplacingMatches(in: html, range: range, withTemplate: "<p>")
+            .replacingOccurrences(of: "<p></p>\n", with: "")
+        return (title.lowercased(), title.capitalized, body)
     }
 }
 

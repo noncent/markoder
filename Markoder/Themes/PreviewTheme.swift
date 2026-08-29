@@ -15,6 +15,23 @@ enum HTMLExportMode: String {
     case pdf
 }
 
+/// Controls the document's visual hierarchy independently from its color palette.
+enum DocumentStyleProfile: String, Codable {
+    case executive
+    case quietEditorial
+    case technical
+    case darkEditorial
+    case book
+    case presentation
+    case accessible
+    case minimal
+    case journal
+    case developer
+    case softModern
+    case magazine
+    case portfolio
+}
+
 /// Per-component tokens for the Custom theme (persisted as JSON).
 struct CustomThemeTokens: Codable, Equatable {
     var stage: String = "#E7ECF1"
@@ -114,6 +131,7 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
     var tableBorderStyle: String = "solid"
     var codeBlockTheme: String = "auto"
     var mermaidTheme: String = "neutral"
+    var documentStyle: DocumentStyleProfile = .executive
 
     private static let editorialSerif =
         "Iowan Old Style, Palatino, Palatino Linotype, \"Book Antiqua\", Georgia, \"Times New Roman\", serif"
@@ -158,7 +176,7 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
             id, backgroundColor, stageColor, paperColor, textColor, headingColor,
             linkColor, accentColor, codeBackground, borderColor, theadBackground,
             tableBorderStyle, String(fontSize), String(lineHeight), String(pageWidth),
-            String(paragraphSpacing), displayFont, bodyFont
+            String(paragraphSpacing), displayFont, bodyFont, documentStyle.rawValue
         ].joined(separator: "|")
     }
 
@@ -204,6 +222,14 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         html[data-export="pdf"] table {
           width: 100% !important;
           max-width: 100% !important;
+          table-layout: fixed !important;
+        }
+        html[data-export="pdf"] .table-scroll {
+          overflow: visible !important;
+          border-radius: 0 !important;
+        }
+        html[data-export="pdf"] .table-scroll table {
+          min-width: 0 !important;
           table-layout: fixed !important;
         }
         html[data-export="pdf"] th,
@@ -293,11 +319,11 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
           -webkit-font-smoothing: antialiased;
           text-rendering: optimizeLegibility;
         }
-        body { padding: 28px 18px 48px; }
+        body { padding: clamp(16px, 3vw, 34px) clamp(10px, 2vw, 22px) 52px; }
         article.page, .page {
           max-width: \(Int(pageWidth))px;
           margin: 0 auto;
-          padding: 2.75rem 3rem 3.25rem;
+          padding: clamp(1.45rem, 5vw, 3rem) clamp(1.2rem, 5.5vw, 3.25rem) clamp(2rem, 6vw, 3.75rem);
           background: \(paper);
           color: \(textColor);
           border: 1px solid \(borderColor);
@@ -306,6 +332,15 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
             0 1px 2px rgba(15, 23, 42, 0.04),
             0 16px 40px rgba(15, 23, 42, 0.08);
           overflow-x: hidden; /* keep wide tables inside the page card */
+        }
+        @media (max-width: 620px) {
+          body { padding-left: 0; padding-right: 0; padding-top: 0; }
+          article.page, .page {
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+            min-height: 100vh;
+          }
         }
         """
     }
@@ -354,6 +389,8 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         h4 { font-size: 1.02em; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 650; font-family: \(bodyStack); opacity: 0.92; }
         h5 { font-size: 0.95em; font-family: \(bodyStack); }
         h6 { font-size: 0.85em; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; font-family: \(bodyStack); }
+        h1 + p, h2 + p, h3 + p { margin-top: 0; }
+        h2:not(:first-child) { margin-top: 2.15em; }
         p {
           margin: 0 0 \(paragraphSpacing)em;
           color: \(textColor);
@@ -366,6 +403,11 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
           border-bottom: 1px solid \(borderColor);
         }
         a:hover { border-bottom-color: \(accentColor); color: \(accentColor); }
+        a:focus-visible {
+          outline: 3px solid \(accentColor);
+          outline-offset: 3px;
+          border-radius: 2px;
+        }
         strong { font-weight: 700; color: \(headingColor); }
         em { font-style: italic; }
         del, s { text-decoration: line-through; opacity: 0.75; }
@@ -397,12 +439,25 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
           color: \(accentColor);
           margin: 0 0 0.35rem;
         }
+        .callout {
+          --callout-color: \(accentColor);
+          border-left-color: var(--callout-color);
+          background: color-mix(in srgb, var(--callout-color) 9%, \(paperColor));
+        }
+        .callout-title { color: var(--callout-color); }
+        .callout-note { --callout-color: #2563EB; }
+        .callout-tip { --callout-color: #059669; }
+        .callout-important { --callout-color: #7C3AED; }
+        .callout-warning { --callout-color: #D97706; }
+        .callout-caution { --callout-color: #DC2626; }
         ul, ol {
           padding-left: 1.35em;
           margin: 0 0 1em;
           color: \(textColor);
         }
         li { margin: 0.32em 0; }
+        li > ul, li > ol { margin-top: 0.32em; margin-bottom: 0.45em; }
+        li > p { margin-bottom: 0.45em; }
         ul > li::marker { color: \(accentColor); }
         ol > li::marker { color: \(headingColor); font-weight: 600; }
         li > input[type="checkbox"] {
@@ -420,6 +475,7 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
           border: 1px solid \(codeBorder);
         }
         pre {
+          position: relative;
           background: \(codeBackground);
           color: \(codeTextColor);
           padding: 0.95rem 1.1rem;
@@ -430,6 +486,23 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
           line-height: 1.45;
           break-inside: avoid;
         }
+        pre[data-language] { padding-top: 2.15rem; }
+        pre[data-language]::before {
+          content: attr(data-language);
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          padding: 0.38rem 0.8rem;
+          border-bottom: 1px solid \(borderColor);
+          color: \(accentColor);
+          font-family: \(bodyStack);
+          font-size: 0.68rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          line-height: 1.2;
+          text-transform: uppercase;
+        }
         pre code {
           background: transparent;
           border: none;
@@ -437,14 +510,25 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
           font-size: 0.86em;
           color: \(codeTextColor);
         }
+        .table-scroll {
+          width: 100%;
+          max-width: 100%;
+          margin: 1.25em 0 1.5em;
+          overflow-x: auto;
+          border: 1px \(tableBorderStyle) \(borderColor);
+          border-radius: \(radius);
+          -webkit-overflow-scrolling: touch;
+          break-inside: auto;
+        }
         table {
           border-collapse: collapse;
           width: 100%;
           max-width: 100%;
-          table-layout: fixed; /* force columns to fit page; wrap long cells */
-          margin: 1.25em 0 1.5em;
+          min-width: 34rem;
+          table-layout: auto;
+          margin: 0;
           font-size: \(forPDF ? "0.82em" : "0.92em");
-          border: 1px \(tableBorderStyle) \(borderColor);
+          border: none;
           break-inside: auto;
           display: table;
         }
@@ -480,12 +564,25 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         }
         tbody tr:nth-child(even) td { background: \(zebra); }
         tbody tr:hover td { background: \(hover); }
+        figure {
+          margin: 1.5em 0 1.8em;
+          break-inside: avoid;
+        }
         img {
           max-width: 100%;
           height: auto;
           border: 1px solid \(borderColor);
           margin: 0.5em 0 1em;
           display: block;
+        }
+        figure img { margin: 0 auto; max-height: 34rem; object-fit: contain; }
+        figcaption {
+          padding: 0.55rem 0.2rem 0;
+          color: \(textColor);
+          font-size: 0.82em;
+          line-height: 1.45;
+          opacity: 0.72;
+          text-align: center;
         }
         .front-matter {
           background: \(codeBackground);
@@ -533,7 +630,46 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
           line-height: 1.45;
         }
         .mermaid svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+        @media print {
+          h1, h2, h3, h4, h5, h6, figure, pre, blockquote, .callout { break-after: avoid; }
+          p, li { orphans: 3; widows: 3; }
+          .table-scroll { overflow: visible; border-radius: 0; }
+          .table-scroll table { min-width: 0; table-layout: fixed; }
+        }
+        \(profileStylesheet(forPDF: forPDF))
         """
+    }
+
+    private func profileStylesheet(forPDF: Bool) -> String {
+        guard !forPDF else { return "" }
+        switch documentStyle {
+        case .executive:
+            return "h2 { border-bottom-width: 2px; } thead th { letter-spacing: .075em; }"
+        case .quietEditorial:
+            return "h1 { text-align: center; } h1::after { margin-left: auto; margin-right: auto; } h2 { border-bottom-style: dotted; }"
+        case .technical:
+            return "h1, h2 { font-family: var(--body-font); } h2 { border-bottom: none; border-left: 4px solid var(--accent); padding: .15em 0 .15em .65em; }"
+        case .darkEditorial:
+            return "article.page { box-shadow: 0 20px 55px rgba(0,0,0,.35); } h2 { border-bottom-color: var(--accent); }"
+        case .book:
+            return "p { max-width: 64ch; } h1 { font-size: 2.25em; } h2 { border-bottom-style: double; }"
+        case .presentation:
+            return "h1 { font-size: 2.65em; } h2 { font-size: 1.65em; border-bottom-width: 3px; } p { font-size: 1.04em; }"
+        case .accessible:
+            return "a { text-decoration: underline; border: none; } h1::after { width: 100%; } th, td { border-width: 2px; }"
+        case .minimal:
+            return "article.page { box-shadow: 0 10px 30px rgba(15,23,42,.045); } h1::after { width: 2rem; height: 2px; } h2 { border-bottom: none; }"
+        case .journal:
+            return "p { max-width: 62ch; } h1 { font-size: 2.55em; } h2 { font-style: italic; border-bottom-style: double; } blockquote { font-family: var(--display-font); font-size: 1.06em; }"
+        case .developer:
+            return "h1, h2, h3 { font-family: var(--body-font); } h1::after { width: 100%; height: 1px; } h2 { border-bottom-style: dashed; }"
+        case .softModern:
+            return "article.page { border-radius: 18px; } h1::after { width: 2.5rem; height: 6px; border-radius: 99px; } h2 { border-bottom: none; } pre, blockquote, .table-scroll { border-radius: 12px; }"
+        case .magazine:
+            return "h1 { font-family: var(--body-font); font-size: 3em; font-weight: 800; letter-spacing: -.045em; } h1::after { width: 100%; height: 5px; } h2 { text-transform: uppercase; letter-spacing: .055em; border-bottom-width: 3px; }"
+        case .portfolio:
+            return "article.page { border-radius: 2px; } h1 { font-size: 2.7em; font-weight: 500; } h1::after { width: 1.25rem; height: 8px; } h2 { border: none; padding-left: .75em; box-shadow: inset 3px 0 var(--accent); } img { border-radius: 8px; }"
+        }
     }
 
     // MARK: - Studio document palettes (stable IDs)
@@ -559,7 +695,12 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         quoteBackground: "rgba(15,118,110,0.08)",
         displayFont: editorialSerif,
         bodyFont: editorialSans,
-        mermaidTheme: "neutral"
+        fontSize: 16,
+        lineHeight: 1.68,
+        paragraphSpacing: 1.0,
+        pageWidth: 700,
+        mermaidTheme: "neutral",
+        documentStyle: .quietEditorial
     )
 
     /// Studio Boardroom — default professional palette.
@@ -583,7 +724,12 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         quoteBackground: "rgba(180,83,9,0.08)",
         displayFont: editorialSerif,
         bodyFont: editorialSans,
-        mermaidTheme: "neutral"
+        fontSize: 16,
+        lineHeight: 1.58,
+        paragraphSpacing: 0.95,
+        pageWidth: 760,
+        mermaidTheme: "neutral",
+        documentStyle: .executive
     )
 
     /// Studio Cool — slate / teal, not Primer.
@@ -607,7 +753,12 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         quoteBackground: "rgba(14,116,144,0.08)",
         displayFont: editorialSerif,
         bodyFont: editorialSans,
-        mermaidTheme: "neutral"
+        fontSize: 15.5,
+        lineHeight: 1.62,
+        paragraphSpacing: 0.9,
+        pageWidth: 800,
+        mermaidTheme: "neutral",
+        documentStyle: .technical
     )
 
     /// Studio Ink — dark editorial.
@@ -631,7 +782,12 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         quoteBackground: "rgba(45,212,191,0.1)",
         displayFont: editorialSerif,
         bodyFont: editorialSans,
-        mermaidTheme: "dark"
+        fontSize: 16,
+        lineHeight: 1.65,
+        paragraphSpacing: 1.0,
+        pageWidth: 740,
+        mermaidTheme: "dark",
+        documentStyle: .darkEditorial
     )
 
     /// Studio Warm — parchment + amber accent.
@@ -655,7 +811,12 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         quoteBackground: "rgba(217,119,6,0.1)",
         displayFont: editorialSerif,
         bodyFont: editorialSans,
-        mermaidTheme: "neutral"
+        fontSize: 16.5,
+        lineHeight: 1.72,
+        paragraphSpacing: 1.05,
+        pageWidth: 680,
+        mermaidTheme: "neutral",
+        documentStyle: .book
     )
 
     /// Pitch / presentation retuned to Studio structure.
@@ -680,8 +841,11 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         displayFont: editorialSerif,
         bodyFont: editorialSans,
         fontSize: 17,
-        pageWidth: 760,
-        mermaidTheme: "dark"
+        lineHeight: 1.55,
+        paragraphSpacing: 0.95,
+        pageWidth: 820,
+        mermaidTheme: "dark",
+        documentStyle: .presentation
     )
 
     static let highContrast = PreviewTheme(
@@ -704,7 +868,180 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         quoteBackground: "rgba(255,255,255,0.1)",
         displayFont: editorialSerif,
         bodyFont: editorialSans,
-        mermaidTheme: "dark"
+        fontSize: 17,
+        lineHeight: 1.7,
+        paragraphSpacing: 1.1,
+        pageWidth: 760,
+        mermaidTheme: "dark",
+        documentStyle: .accessible
+    )
+
+    static let minimalReport = PreviewTheme(
+        id: "minimal-report",
+        displayName: "Minimal Report",
+        backgroundColor: "#EEF1F4",
+        textColor: "#26313D",
+        headingColor: "#111827",
+        linkColor: "#2563EB",
+        codeBackground: "#F4F6F8",
+        codeTextColor: "#172033",
+        borderColor: "#D9DEE5",
+        blockquoteBorder: "#2563EB",
+        isDark: false,
+        accentColor: "#2563EB",
+        paperColor: "#FFFFFF",
+        stageColor: "#EEF1F4",
+        theadBackground: "#E8EDF3",
+        theadTextColor: "#111827",
+        quoteBackground: "rgba(37,99,235,0.06)",
+        displayFont: editorialSans,
+        bodyFont: editorialSans,
+        fontSize: 15.5,
+        lineHeight: 1.62,
+        paragraphSpacing: 0.92,
+        pageWidth: 780,
+        mermaidTheme: "neutral",
+        documentStyle: .minimal
+    )
+
+    static let journal = PreviewTheme(
+        id: "journal",
+        displayName: "Journal",
+        backgroundColor: "#EAE3DA",
+        textColor: "#312A27",
+        headingColor: "#381E1E",
+        linkColor: "#8F2D3E",
+        codeBackground: "#F3ECE4",
+        codeTextColor: "#3B2F2F",
+        borderColor: "#D5C7B8",
+        blockquoteBorder: "#8F2D3E",
+        isDark: false,
+        accentColor: "#8F2D3E",
+        paperColor: "#FFFBF5",
+        stageColor: "#EAE3DA",
+        theadBackground: "#5C2434",
+        theadTextColor: "#FFF8F0",
+        quoteBackground: "rgba(143,45,62,0.075)",
+        displayFont: editorialSerif,
+        bodyFont: editorialSerif,
+        fontSize: 17,
+        lineHeight: 1.75,
+        paragraphSpacing: 1.08,
+        pageWidth: 660,
+        mermaidTheme: "neutral",
+        documentStyle: .journal
+    )
+
+    static let carbon = PreviewTheme(
+        id: "carbon",
+        displayName: "Carbon",
+        backgroundColor: "#09090B",
+        textColor: "#D4D4D8",
+        headingColor: "#FAFAFA",
+        linkColor: "#A7F3D0",
+        codeBackground: "#111113",
+        codeTextColor: "#E4E4E7",
+        borderColor: "#303036",
+        blockquoteBorder: "#34D399",
+        isDark: true,
+        accentColor: "#34D399",
+        paperColor: "#18181B",
+        stageColor: "#09090B",
+        theadBackground: "#27272A",
+        theadTextColor: "#A7F3D0",
+        quoteBackground: "rgba(52,211,153,0.09)",
+        displayFont: editorialSans,
+        bodyFont: "SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+        fontSize: 15,
+        lineHeight: 1.68,
+        paragraphSpacing: 0.95,
+        pageWidth: 820,
+        mermaidTheme: "dark",
+        documentStyle: .developer
+    )
+
+    static let bloom = PreviewTheme(
+        id: "bloom",
+        displayName: "Bloom",
+        backgroundColor: "#F0ECF5",
+        textColor: "#3D3645",
+        headingColor: "#35294A",
+        linkColor: "#7C3AED",
+        codeBackground: "#F6F2FA",
+        codeTextColor: "#392E46",
+        borderColor: "#DDD3E7",
+        blockquoteBorder: "#DB2777",
+        isDark: false,
+        accentColor: "#DB2777",
+        paperColor: "#FFFCFF",
+        stageColor: "#F0ECF5",
+        theadBackground: "#6D28D9",
+        theadTextColor: "#FAF5FF",
+        quoteBackground: "rgba(219,39,119,0.07)",
+        displayFont: editorialSerif,
+        bodyFont: editorialSans,
+        fontSize: 16,
+        lineHeight: 1.66,
+        paragraphSpacing: 1.0,
+        pageWidth: 730,
+        mermaidTheme: "base",
+        documentStyle: .softModern
+    )
+
+    static let magazine = PreviewTheme(
+        id: "magazine",
+        displayName: "Magazine",
+        backgroundColor: "#E9E6DE",
+        textColor: "#252525",
+        headingColor: "#111111",
+        linkColor: "#D72638",
+        codeBackground: "#F1EEE6",
+        codeTextColor: "#171717",
+        borderColor: "#CFC9BC",
+        blockquoteBorder: "#D72638",
+        isDark: false,
+        accentColor: "#D72638",
+        paperColor: "#FFFDF7",
+        stageColor: "#E9E6DE",
+        theadBackground: "#153CB4",
+        theadTextColor: "#FFFFFF",
+        quoteBackground: "rgba(21,60,180,0.065)",
+        displayFont: editorialSans,
+        bodyFont: editorialSans,
+        fontSize: 16,
+        lineHeight: 1.58,
+        paragraphSpacing: 0.95,
+        pageWidth: 840,
+        mermaidTheme: "base",
+        documentStyle: .magazine
+    )
+
+    static let portfolio = PreviewTheme(
+        id: "portfolio",
+        displayName: "Portfolio",
+        backgroundColor: "#ECE9E2",
+        textColor: "#333238",
+        headingColor: "#24212D",
+        linkColor: "#5B4BDB",
+        codeBackground: "#F4F1EB",
+        codeTextColor: "#302C3B",
+        borderColor: "#D8D1C6",
+        blockquoteBorder: "#5B4BDB",
+        isDark: false,
+        accentColor: "#F97316",
+        paperColor: "#FFFEFA",
+        stageColor: "#ECE9E2",
+        theadBackground: "#2F2956",
+        theadTextColor: "#FFF7ED",
+        quoteBackground: "rgba(91,75,219,0.07)",
+        displayFont: editorialSerif,
+        bodyFont: editorialSans,
+        fontSize: 16.5,
+        lineHeight: 1.65,
+        paragraphSpacing: 1.0,
+        pageWidth: 780,
+        mermaidTheme: "neutral",
+        documentStyle: .portfolio
     )
 
     static let customPlaceholder = PreviewTheme(
@@ -727,11 +1064,14 @@ struct PreviewTheme: Identifiable, Equatable, ThemeProviding {
         quoteBackground: "rgba(15,118,110,0.08)",
         displayFont: editorialSerif,
         bodyFont: editorialSans,
-        mermaidTheme: "neutral"
+        mermaidTheme: "neutral",
+        documentStyle: .executive
     )
 
     static let builtIn: [PreviewTheme] = [
-        .enterpriseClean, .light, .github, .dark, .sepia, .presentation, .highContrast
+        .enterpriseClean, .light, .github, .dark, .sepia, .presentation,
+        .minimalReport, .journal, .carbon, .bloom, .magazine, .portfolio,
+        .highContrast
     ]
 
     /// Built-ins plus Custom for pickers.

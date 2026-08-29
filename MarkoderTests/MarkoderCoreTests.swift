@@ -227,4 +227,120 @@ final class MarkdownFormattingTests: XCTestCase {
     }
 }
 
+final class MarkdownPresentationTests: XCTestCase {
+    func testRendersAllSupportedAlertsCaseInsensitively() {
+        for kind in ["note", "TIP", "Important", "WARNING", "caution"] {
+            var renderer = MarkdownHTMLRenderer()
+            let html = renderer.renderDocument("> [!\(kind)]\n> Read this carefully.")
+            XCTAssertTrue(html.contains("class=\"callout callout-\(kind.lowercased())\""), kind)
+            XCTAssertTrue(html.contains("Read this carefully."), kind)
+            XCTAssertFalse(html.contains("[!"), kind)
+        }
+    }
 
+    func testUnknownAlertRemainsBlockquote() {
+        var renderer = MarkdownHTMLRenderer()
+        let html = renderer.renderDocument("> [!CUSTOM]\n> Keep the marker.")
+        XCTAssertTrue(html.contains("<blockquote>"))
+        XCTAssertTrue(html.contains("[!CUSTOM]"))
+        XCTAssertFalse(html.contains("class=\"callout"))
+    }
+
+    func testStandaloneTitledImageBecomesEscapedFigure() {
+        var renderer = MarkdownHTMLRenderer()
+        let html = renderer.renderDocument("![Preview](preview.png \"Design & details\")")
+        XCTAssertTrue(html.contains("<figure>"))
+        XCTAssertTrue(html.contains("<figcaption>Design &amp; details</figcaption>"))
+        XCTAssertTrue(html.contains("alt=\"Preview\""))
+    }
+
+    func testUntitledImageRemainsOrdinaryImage() {
+        var renderer = MarkdownHTMLRenderer()
+        let html = renderer.renderDocument("![Preview](preview.png)")
+        XCTAssertTrue(html.contains("<p><img"))
+        XCTAssertFalse(html.contains("<figure>"))
+    }
+
+    func testTableHasScrollableSemanticWrapper() {
+        var renderer = MarkdownHTMLRenderer()
+        let html = renderer.renderDocument("| A | B |\n|---|---|\n| 1 | 2 |")
+        XCTAssertTrue(html.contains("class=\"table-scroll\""))
+        XCTAssertTrue(html.contains("aria-label=\"Scrollable table\""))
+        XCTAssertTrue(html.contains("<table>"))
+    }
+
+    func testLanguageCodeBlockHasLabelMetadata() {
+        var renderer = MarkdownHTMLRenderer()
+        let html = renderer.renderDocument("```Swift\nlet value = 1\n```")
+        XCTAssertTrue(html.contains("<pre data-language=\"Swift\">"))
+        XCTAssertTrue(html.contains("class=\"language-swift\""))
+    }
+
+    func testRelativeFigureImageResolvesAgainstDocumentDirectory() {
+        let html = PreviewHTMLBuilder.build(
+            bodyHTML: "<figure><img src=\"../Design/icon.png\" /></figure>",
+            theme: .enterpriseClean,
+            resourceBaseURL: nil,
+            documentBaseURL: URL(fileURLWithPath: "/workspace/Samples", isDirectory: true)
+        )
+        XCTAssertTrue(html.contains("src=\"file:///workspace/Design/icon.png\""))
+    }
+
+    func testExistingRelativeImageIsEmbeddedForPreviewAndExport() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try Data([0x89, 0x50, 0x4E, 0x47]).write(to: directory.appendingPathComponent("sample.png"))
+
+        let html = PreviewHTMLBuilder.build(
+            bodyHTML: "<img src=\"sample.png\" />",
+            theme: .enterpriseClean,
+            resourceBaseURL: nil,
+            documentBaseURL: directory
+        )
+        XCTAssertTrue(html.contains("src=\"data:image/png;base64,iVBORw==\""))
+    }
+}
+
+@MainActor
+final class ThemePresentationTests: XCTestCase {
+    func testBuiltInThemeIDsAreUniqueAndComplete() {
+        let ids = PreviewTheme.builtIn.map(\.id)
+        XCTAssertEqual(ids.count, 13)
+        XCTAssertEqual(Set(ids).count, ids.count)
+        XCTAssertTrue(ids.contains("enterprise"))
+        XCTAssertTrue(ids.contains("minimal-report"))
+        XCTAssertTrue(ids.contains("portfolio"))
+    }
+
+    func testThemeStoreFallbackRemainsBoardroom() {
+        XCTAssertEqual(ThemeStore.theme(id: "missing-theme").id, PreviewTheme.enterpriseClean.id)
+    }
+
+    func testGlobalOverrideMigrationDefaults() {
+        XCTAssertTrue(AppPreferences.globalOverridesDefault(storedValue: nil, hasLegacyPreviewSettings: true))
+        XCTAssertFalse(AppPreferences.globalOverridesDefault(storedValue: nil, hasLegacyPreviewSettings: false))
+        XCTAssertFalse(AppPreferences.globalOverridesDefault(storedValue: false, hasLegacyPreviewSettings: true))
+    }
+
+    func testPresetAndGlobalOverridePrecedence() {
+        let preferences = AppPreferences.shared
+        let oldTheme = preferences.selectedThemeID
+        let oldOverride = preferences.useGlobalPreviewOverrides
+        let oldSize = preferences.previewFontSize
+        defer {
+            preferences.selectedThemeID = oldTheme
+            preferences.useGlobalPreviewOverrides = oldOverride
+            preferences.previewFontSize = oldSize
+        }
+
+        preferences.selectedThemeID = "journal"
+        preferences.previewFontSize = 22
+        preferences.useGlobalPreviewOverrides = false
+        XCTAssertEqual(preferences.resolvedTheme().fontSize, PreviewTheme.journal.fontSize)
+
+        preferences.useGlobalPreviewOverrides = true
+        XCTAssertEqual(preferences.resolvedTheme().fontSize, 22)
+    }
+}

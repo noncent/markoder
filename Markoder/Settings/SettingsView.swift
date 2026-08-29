@@ -281,6 +281,12 @@ private struct PreviewSettingsPane: View {
             )
 
             Section {
+                Toggle("Use global preview overrides", isOn: $preferences.useGlobalPreviewOverrides)
+            } footer: {
+                Text("Off uses the selected theme's own typography, spacing, width, tables, code, and Mermaid defaults. Existing installations retain their previous overrides.")
+            }
+
+            Section {
                 LabeledContent("Font family") {
                     TextField("CSS font stack", text: $preferences.previewFontFamily)
                         .textFieldStyle(.roundedBorder)
@@ -313,8 +319,9 @@ private struct PreviewSettingsPane: View {
             } header: {
                 Text("Typography")
             } footer: {
-                Text("Page width shapes the paper card in preview. PDF export always uses A4 with 1″ margins.")
+                Text("Page width shapes the paper card in preview. PDF paper size and margins are configured in Export.")
             }
+            .disabled(!preferences.useGlobalPreviewOverrides)
 
             Section {
                 Picker("Table border", selection: $preferences.tableBorderStyle) {
@@ -341,6 +348,7 @@ private struct PreviewSettingsPane: View {
             } header: {
                 Text("Components")
             }
+            .disabled(!preferences.useGlobalPreviewOverrides)
         }
         .formStyle(.grouped)
         .padding(8)
@@ -419,7 +427,7 @@ private struct ThemesSettingsPane: View {
                     }
                 }
 
-                Text("Boardroom, Paper, and Cool use serif headings on a paper page with teal or amber accents.")
+                Text("Thirteen built-in themes cover reports, technical docs, editorial writing, dark workspaces, and creative portfolios.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -529,6 +537,19 @@ private struct ThemeCard: View {
     private var paper: Color { Color(hexString: theme.paperColor.isEmpty ? theme.backgroundColor : theme.paperColor) ?? .white }
     private var accent: Color { Color(hexString: theme.accentColor) ?? .teal }
     private var heading: Color { Color(hexString: theme.headingColor) ?? .primary }
+    private var border: Color { Color(hexString: theme.borderColor) ?? .gray.opacity(0.3) }
+    private var tableHead: Color { Color(hexString: theme.theadBackground) ?? accent }
+    private var fontDesign: Font.Design {
+        switch theme.documentStyle {
+        case .quietEditorial, .book, .journal, .portfolio: return .serif
+        case .developer: return .monospaced
+        case .softModern: return .rounded
+        default: return .default
+        }
+    }
+    private var previewCornerRadius: CGFloat {
+        theme.documentStyle == .softModern ? 9 : (theme.documentStyle == .portfolio ? 2 : 5)
+    }
 
     var body: some View {
         Button(action: action) {
@@ -537,24 +558,27 @@ private struct ThemeCard: View {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(stage)
                         .frame(height: 72)
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    RoundedRectangle(cornerRadius: previewCornerRadius, style: .continuous)
                         .fill(paper)
                         .shadow(color: .black.opacity(theme.isDark ? 0.35 : 0.08), radius: 3, y: 1)
                         .padding(10)
                         .overlay(alignment: .topLeading) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Capsule()
-                                    .fill(heading.opacity(0.85))
-                                    .frame(width: 52, height: 5)
-                                Capsule()
-                                    .fill(heading.opacity(0.35))
-                                    .frame(width: 40, height: 4)
-                                Capsule()
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Aa")
+                                    .font(.system(size: 13, weight: .bold, design: fontDesign))
+                                    .foregroundStyle(heading)
+                                Rectangle()
                                     .fill(accent)
-                                    .frame(width: 28, height: 4)
-                                    .padding(.top, 2)
+                                    .frame(width: theme.documentStyle == .magazine ? 58 : 30, height: theme.documentStyle == .softModern ? 4 : 2)
+                                HStack(spacing: 1) {
+                                    Rectangle().fill(tableHead).frame(width: 20, height: 7)
+                                    Rectangle().fill(tableHead.opacity(0.75)).frame(width: 29, height: 7)
+                                }
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(border.opacity(0.75))
+                                    .frame(width: 50, height: 5)
                             }
-                            .padding(18)
+                            .padding(16)
                         }
                 }
 

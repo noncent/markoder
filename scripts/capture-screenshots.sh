@@ -39,6 +39,7 @@ sleep 0.6
 defaults delete com.markoder.app selectedThemeID 2>/dev/null || true
 defaults delete com.markoder.app customThemeJSON 2>/dev/null || true
 defaults write com.markoder.app useCustomColors -bool false
+defaults write com.markoder.app useGlobalPreviewOverrides -bool false
 defaults write com.markoder.app layoutMode -string "Split"
 defaults write com.markoder.app showFrontMatter -bool true
 defaults write com.markoder.app reopenLastDocument -bool false
@@ -156,6 +157,13 @@ pairs=(
   "Studio Ink|theme-ink|theme-dark-split"
   "Studio Warm|theme-warm|theme-sepia-split"
   "Studio Deck|theme-deck|theme-presentation-split"
+  "Minimal Report|theme-minimal-report|theme-minimal-report"
+  "Journal|theme-journal|theme-journal"
+  "Carbon|theme-carbon|theme-carbon"
+  "Bloom|theme-bloom|theme-bloom"
+  "Magazine|theme-magazine|theme-magazine"
+  "Portfolio|theme-portfolio|theme-portfolio"
+  "High Contrast|theme-high-contrast|theme-high-contrast"
 )
 
 for pair in "${pairs[@]}"; do
@@ -166,7 +174,9 @@ for pair in "${pairs[@]}"; do
   echo "=== PREVIEW $label ==="
   select_theme "$label"
   capture_named "$file"
-  cp "$OUT/$file.png" "$OUT/$legacy.png"
+  if [[ "$file" != "$legacy" ]]; then
+    cp "$OUT/$file.png" "$OUT/$legacy.png"
+  fi
 done
 
 # Hero: Deck in split (matches README name hero-studio-deck)

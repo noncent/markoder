@@ -46,18 +46,15 @@ enum PreviewHTMLBuilder {
               min-height: 100%;
             }
             html[data-export="html"] body {
-              padding: 24px 16px 40px !important;
+              min-height: 100% !important;
             }
             html[data-export="html"] article.page,
             html[data-export="html"] .page {
               max-width: \(Int(theme.pageWidth))px !important;
               margin: 0 auto !important;
-              padding: 2.5rem 2.75rem 3rem !important;
               background: \(paper) !important;
               color: \(theme.textColor) !important;
               border: 1px solid \(theme.borderColor) !important;
-              border-radius: 4px !important;
-              box-shadow: none !important;
               overflow-x: hidden !important;
             }
             """
@@ -162,9 +159,25 @@ enum PreviewHTMLBuilder {
                   let fullRange = Range(match.range, in: result),
                   let pathRange = Range(match.range(at: 1), in: result) else { continue }
             let relative = String(result[pathRange])
-            let absolute = URL(fileURLWithPath: relative, relativeTo: docBase).absoluteString
+            let fileURL = docBase.appendingPathComponent(relative).standardizedFileURL
+            let absolute: String
+            if let data = try? Data(contentsOf: fileURL), !data.isEmpty {
+                absolute = "data:\(imageMIMEType(for: fileURL));base64,\(data.base64EncodedString())"
+            } else {
+                absolute = fileURL.absoluteString
+            }
             result.replaceSubrange(fullRange, with: "src=\"\(absolute)\"")
         }
         return result
+    }
+
+    private static func imageMIMEType(for url: URL) -> String {
+        switch url.pathExtension.lowercased() {
+        case "jpg", "jpeg": return "image/jpeg"
+        case "gif": return "image/gif"
+        case "webp": return "image/webp"
+        case "svg": return "image/svg+xml"
+        default: return "image/png"
+        }
     }
 }
