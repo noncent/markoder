@@ -54,6 +54,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var didAttemptRestore = false
     private var launchedWithDocumentURLs = false
 
+    // DocumentGroup can otherwise present the system Open panel on a cold launch.
+    // Markoder should start in its editor with a new untitled document instead.
+    func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
+        true
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         if !urls.isEmpty {
             launchedWithDocumentURLs = true
