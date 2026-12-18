@@ -1,12 +1,24 @@
 # Markoder
 
+**Markoder 2** is an offline Markdown editor for macOS, Windows and Linux by Nono (Noncent). Open a folder, work across tabs and scroll your Markdown alongside a live preview.
+
+[Download Markoder 2.0.0](https://github.com/noncent/markoder/releases/tag/v2.0.0) · [User guide](v2/README.md) · [Original Mac app](https://github.com/noncent/markoder/releases/tag/v1.3.1)
+
+![Markoder 2 with a Markdown document and its live preview side by side](docs/markoder-2/Editor.png)
+
+For wide tables, drag a column divider in the preview or choose **Export PDF → Wide table**. Adjust the margins and check each page before saving. [See page setup](docs/markoder-2/Page-setup.png) or [inspect the four-page PDF example](docs/markoder-2/Wide-table-example.pdf).
+
+On macOS, **Markoder 2.app** and **Markoder.app** can run side by side. They keep separate settings and recovery data.
+
+## Original Mac app
+
 Native macOS Markdown editor with a designed HTML document preview — split editing, Studio themes, Mermaid, math, and A4 PDF/HTML export.
 
 **Stack:** Swift · SwiftUI · AppKit · WKWebView · Apple `swift-markdown`
 
 ## Download & install
 
-**Latest release:** [GitHub Releases](https://github.com/noncent/markoder/releases)
+[Download the original Mac edition, version 1.3.1](https://github.com/noncent/markoder/releases/tag/v1.3.1)
 
 1. Download `Markoder-*-macos.dmg` or `.zip`.
 2. Drag **Markoder.app** into **Applications**.
