@@ -1,0 +1,79 @@
+name: Publish tested Markoder 2 packages
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: Successful desktop build run ID on dev
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - id: check
+        env:
+          BUILD_RUN: ${{ inputs.build_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .head_repository.full_name == $repo and .head_branch == "dev" and
+            .path == ".github/workflows/markoder-2.yml" and
+            (.event == "push" or .event == "workflow_dispatch") and
+            .conclusion == "success"
+          ' <<< "$run"
+          sha=$(jq -r .head_sha <<< "$run")
+          gh api "repos/$GITHUB_REPOSITORY/compare/$sha...$GITHUB_SHA" \
+            | jq -e '(.status == "ahead" or .status == "identical") and all(.files[]; .filename == ".github/workflows/publish-markoder-2.yml")'
+          version=$(gh api "repos/$GITHUB_REPOSITORY/contents/v2/package.json?ref=$sha" --jq .content | base64 -d | jq -r .version)
+          [[ "$version" =~ ^2\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.build_run }}
+          github-token: ${{ github.token }}
+          pattern: Markoder-2-*
+          path: packages
+          merge-multiple: true
+      - name: Verify packages before creating a new release
+        working-directory: packages
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          BUILD_RUN: ${{ inputs.build_run }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          files=(Markoder-"$VERSION"-*.{exe,msi,dmg,zip,deb,rpm,AppImage})
+          [[ ${#files[@]} -eq 7 ]]
+          for f in "${files[@]}"; do test -s "$f"; done
+          for f in studio.yml studio-linux.yml studio-mac.yml; do test -s "$f"; done
+          unzip -tq *.zip
+          dpkg-deb --info *.deb
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh api "repos/$GH_REPO/contents/v2/RELEASE.md?ref=$SHA" --jq .content | base64 -d > notes.md
+          test -s notes.md
+          printf '\n[Build and test results](https://github.com/%s/actions/runs/%s)\n' "$GH_REPO" "$BUILD_RUN" >> notes.md
+          gh release create "v$VERSION" --draft --target "$SHA" --title "Markoder $VERSION for macOS, Windows and Linux" --notes-file notes.md \
+            "${files[@]}" SHA256SUMS.txt studio*.yml Markoder-*.blockmap
+          gh release edit "v$VERSION" --draft=false --latest
