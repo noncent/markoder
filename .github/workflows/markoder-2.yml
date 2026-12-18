@@ -1,0 +1,66 @@
+name: Markoder 2 desktop builds
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'v2/**'
+      - '.github/workflows/markoder-2.yml'
+  pull_request:
+    paths:
+      - 'v2/**'
+      - '.github/workflows/markoder-2.yml'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: --mac --universal
+          - os: windows-latest
+            target: --win --x64
+          - os: ubuntu-22.04
+            target: --linux --x64
+    timeout-minutes: 35
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm xvfb libgtk-3-0 libnss3 libasound2
+      - run: npm ci --no-audit
+      - run: npx --no-install electron --version
+        if: runner.os != 'Linux'
+      - run: npm run build
+      - run: npm test
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a -s '-screen 0 1680x1050x24' npm run smoke
+      - if: runner.os != 'Linux'
+        run: npm run smoke
+      - run: node tests/check-pdf.mjs
+      - run: npm run package -- ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Markoder-2-${{ matrix.os }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          path: |
+            v2/release/Markoder-*.exe
+            v2/release/Markoder-*.msi
+            v2/release/Markoder-*.dmg
+            v2/release/Markoder-*.zip
+            v2/release/Markoder-*.AppImage
+            v2/release/Markoder-*.deb
+            v2/release/Markoder-*.rpm
+            v2/release/Markoder-*.blockmap
+            v2/release/studio*.yml

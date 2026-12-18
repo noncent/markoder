@@ -1,0 +1,112 @@
+Markoder Fair Use License
+Copyright (c) Nono (Noncent)
+https://noncent.github.io/
+
+===============================================================================
+SUMMARY (plain language)
+===============================================================================
+
+You MAY:
+  • Use Markoder free of charge for any personal or organizational purpose,
+    including brand and company internal use, with no usage fee or feature bar.
+  • Build from source for your own use.
+  • Keep, study, and learn from the source code.
+
+You MUST:
+  • Keep the author credit “Nono (Noncent)” and Markoder product identity
+    visible in the app, documentation, and any permitted copies.
+  • Retain this license notice and copyright in source distributions you are
+    allowed to share only under the terms below.
+
+You may NOT (without a separate commercial license from the author):
+  • Sell, license, rent, or redistribute Markoder — or a modified / rebranded
+    version — as a commercial product, competing app, or paid download.
+  • Remove, replace, or obscure the author name, copyright, or branding.
+  • Redistribute the application or source under another product name.
+  • Use the source code as the basis of a commercial Markdown / editor product,
+    SaaS, OEM bundle, white-label build, or paid derivative.
+  • Publish “updated” forks that change author credit or present the work as
+    someone else’s software.
+
+Commercial licensing:
+  If you want to redistribute Markoder commercially, white-label it, embed it
+  in a paid product, or ship a commercial derivative of the source, contact the
+  author via https://noncent.github.io/ for a commercial license.
+
+===============================================================================
+FULL TERMS
+===============================================================================
+
+1. Definitions
+
+   “Software” means Markoder, including its binaries, source code, assets,
+   documentation, and accompanying materials.
+   “Author” means Nono (Noncent).
+   “Use” means running the Software to create, edit, preview, or export your
+   own documents.
+
+2. Grant of use (free)
+
+   Subject to these terms, the Author grants you a free, worldwide,
+   non-exclusive, non-transferable license to Use the Software for any
+   personal, educational, brand, or company purpose, including internal
+   business use, without payment.
+
+3. Attribution
+
+   You must retain all copyright notices, author credit (“Nono (Noncent)”),
+   and product naming that identify the Author and Markoder. You may not
+   claim authorship of the Software.
+
+4. Source code
+
+   Source may be inspected and compiled for your own Use under this license.
+   Source is not licensed for building commercial products or redistributable
+   competing software. Commercial source rights require a separate written
+   agreement with the Author.
+
+5. Redistribution and modification restrictions
+
+   Except with prior written permission from the Author, you may not:
+
+   (a) distribute the Software (binary or source) to the public as your own
+       product or under a different name;
+   (b) remove or alter author, copyright, or license notices;
+   (c) publish modified versions that change branding or authorship;
+   (d) sell, sublicense, or commercially exploit redistribution of the
+       Software or derivatives;
+   (e) offer paid hosting, OEM, or white-label editions of the Software.
+
+6. Commercial license
+
+   Rights beyond this license (including commercial redistribution,
+   rebranding, OEM, or paid derivatives) are available only under a separate
+   commercial license from the Author. Contact: https://noncent.github.io/
+
+7. No trademark license
+
+   This license does not grant rights to use “Markoder”, “Nono”, “Noncent”,
+   or related marks except as required for permitted attribution.
+
+8. Disclaimer
+
+   THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE
+   LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE
+   OR ITS USE.
+
+9. Termination
+
+   If you violate these terms, this license terminates automatically. Upon
+   termination you must stop redistributing and cease use of unauthorized
+   copies. Sections 3, 7, and 8 survive termination.
+
+10. Governing intent
+
+    This is a source-available, free-to-use license with reserved commercial
+    redistribution rights held by the Author. When in doubt, Use is allowed;
+    redistribution and commercial exploitation of the Software are not —
+    contact the Author.
+
+End of license.
